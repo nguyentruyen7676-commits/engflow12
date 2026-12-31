@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LexiLab</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b4f43'/%3E%3Cstop offset='55%25' stop-color='%230e867c'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M20 18v26a2 2 0 0 0 2 2h22' fill='none' stroke='%23fff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M41 16l2.2 5.3L48.5 23.5l-5.3 2.2L41 31l-2.2-5.3-5.3-2.2 5.3-2.2z' fill='%23f6d98a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -657,16 +658,139 @@ nav{
   #msg{max-width:680px;margin:0 auto 12px}
 }
 
+
+/* --- Brand Logo & OpenQuiz-Inspired Home Dashboard --- */
+.brand{gap:9px;user-select:none}
+.brand-logo{
+  display:grid;place-items:center;flex-shrink:0;
+  filter:drop-shadow(0 6px 14px rgba(15,92,77,.28));
+  transition:transform .2s cubic-bezier(.22,1,.36,1);
+}
+.brand:hover .brand-logo{transform:scale(1.06) rotate(-2deg)}
+.brand-word{font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:700;letter-spacing:-.025em;color:var(--ink)}
+.brand-accent{color:var(--a2)}
+
+/* Keep 6 bottom tabs crisp on narrow phones */
+.nav-inner button{font-size:9.5px;padding:5px 1px;white-space:nowrap}
+@media(min-width:900px){
+  .nav-inner button{font-size:13.5px;padding:11px 14px}
+}
+
+.dash-top{display:grid;grid-template-columns:1fr;gap:12px;margin:4px 0 12px}
+@media(min-width:760px){
+  .dash-top{grid-template-columns:1.05fr 1fr;align-items:stretch}
+}
+.rank-card{
+  position:relative;overflow:hidden;border-radius:22px;padding:18px;
+  background:linear-gradient(140deg,#162834 0%,#12463f 58%,#0d5b54 100%);
+  color:#f4f8f7;
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 16px 36px rgba(12,48,44,.22);
+  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+}
+.rank-card::before{
+  content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;
+  background:radial-gradient(circle,rgba(246,217,138,.18),transparent 65%);pointer-events:none;
+}
+.rank-head{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:1}
+.rank-stars{font-size:14px;letter-spacing:2px;color:#f6d98a}
+.rank-stars .off{opacity:.28}
+.rank-body{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center;position:relative;z-index:1}
+@media(max-width:420px){
+  .rank-body{grid-template-columns:92px 1fr;gap:10px}
+}
+.rank-emblem-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.rank-gem{
+  width:78px;height:78px;border-radius:50%;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,rgba(253,232,166,.26),rgba(14,134,124,.18) 60%,rgba(0,0,0,.22));
+  border:1.5px solid rgba(246,217,138,.42);
+  box-shadow:0 0 28px rgba(246,217,138,.2),inset 0 0 18px rgba(14,134,124,.25);
+}
+.rank-name{font-family:Fraunces,serif;font-size:16px;font-weight:700;color:#fde8a6;line-height:1.15}
+.rank-sub{font-size:11px;color:rgba(244,248,247,.72)}
+.rank-metrics{display:grid;gap:7px}
+.rank-xp{font-family:Fraunces,serif;font-size:32px;font-weight:700;line-height:1;color:#fff}
+.rank-lbl{font-size:11px;color:rgba(244,248,247,.72)}
+.rank-line{font-size:12.5px;color:rgba(244,248,247,.9)}
+.rank-line b{color:#fde8a6}
+.rank-pills{display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:1}
+.rank-pill{
+  font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;
+  background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.16);color:#f4f8f7;
+}
+
+.act-card{
+  background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;
+  box-shadow:0 10px 28px rgba(15,92,77,.07);
+  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+}
+.act-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act-kpi{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;
+}
+.act-kpi-val{font-family:Fraunces,serif;font-size:22px;font-weight:700;color:var(--a);line-height:1.15}
+.act-kpi-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.hm-wrap{overflow-x:auto;padding-bottom:2px}
+.hm-grid{
+  display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,10px);
+  gap:4px;width:max-content;margin:2px auto;
+}
+.hm-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--line);
+}
+.hm-dot.l1{background:color-mix(in srgb,var(--a2) 38%,var(--line))}
+.hm-dot.l2{background:color-mix(in srgb,var(--a2) 68%,var(--line))}
+.hm-dot.l3{background:#16a34a}
+.hm-dot.l4{background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,.45)}
+.hm-legend{
+  display:flex;align-items:center;justify-content:flex-end;gap:4px;
+  font-size:10.5px;color:var(--muted);margin-top:6px;
+}
+.quote-card{
+  display:flex;align-items:center;gap:14px;
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:13px 16px;margin:12px 0;box-shadow:0 6px 20px rgba(15,92,77,.05);
+}
+.quote-ico{
+  width:42px;height:42px;border-radius:50%;flex-shrink:0;
+  display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(135deg,#f3e2b3,#f8ecd0);
+  color:#574106;border:1px solid rgba(180,140,40,.28);
+}
+.quote-txt{font-family:Fraunces,serif;font-style:italic;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.quote-by{font-size:11.5px;color:var(--muted);margin-top:2px}
+
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand" onclick="go('home')">
-    <span class="brand-dot">L</span>
-    <span>LexiLab</span>
+  <div class="brand" onclick="go('home')" title="LexiLab — Về Trang chủ">
+    <span class="brand-logo" aria-hidden="true">
+      <svg viewBox="0 0 40 40" width="34" height="34" fill="none">
+        <defs>
+          <linearGradient id="lxGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#09463b"/>
+            <stop offset="52%" stop-color="#0e867c"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+          <linearGradient id="lxGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fde8a6"/>
+            <stop offset="100%" stop-color="#e5b856"/>
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="38" height="38" rx="12" fill="url(#lxGrad)" stroke="rgba(253,232,166,0.45)" stroke-width="1.2"/>
+        <path d="M13 11.5v16a1.5 1.5 0 0 0 1.5 1.5H27" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M25.5 9.5l1.35 3.15 3.15 1.35-3.15 1.35-1.35 3.15-1.35-3.15-3.15-1.35 3.15-1.35z" fill="url(#lxGold)"/>
+        <circle cx="14.5" cy="11.5" r="1.4" fill="#fde8a6" opacity="0.9"/>
+      </svg>
+    </span>
+    <span class="brand-word">Lexi<span class="brand-accent">Lab</span></span>
   </div>
   <div class="top-actions">
-    <button class="icon-pill" id="pomoBtn" onclick="togglePomo()" title="Bấm để bật/tạm dừng Focus 25 phút">⏱ <span id="pomoTxt">25:00</span></button>
+    <button class="icon-pill" id="pomoBtn" onclick="togglePomo()" title="Bấm để bật/tạm dừng Focus">⏱ <span id="pomoTxt">25:00</span></button>
+    <button class="icon-pill" onclick="openPomoSettings()" aria-label="Chỉnh giờ Focus">⚙️</button>
     <button class="icon-pill" id="themeBtn" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">🌓</button>
   </div>
 </header>
@@ -676,11 +800,12 @@ nav{
 
 <nav>
   <div class="nav-inner">
-    <button id="tab-home" onclick="go('home')"><span class="ni">🏠</span><span>Nhà</span></button>
-    <button id="tab-snap" onclick="go('snap')"><span class="ni">📷</span><span>Chụp</span></button>
-    <button id="tab-study" onclick="go('study')"><span class="ni">🧠</span><span>Học từ</span></button>
+    <button id="tab-home" onclick="go('home')"><span class="ni">🏠</span><span>Trang chủ</span></button>
+    <button id="tab-snap" onclick="go('snap')"><span class="ni">➕</span><span>Thêm tạo đề</span></button>
+    <button id="tab-study" onclick="go('study')"><span class="ni">📚</span><span>Từ vựng</span></button>
     <button id="tab-test" onclick="go('test')"><span class="ni">📝</span><span>Làm đề</span></button>
     <button id="tab-lib" onclick="go('lib')"><span class="ni">📁</span><span>Thư mục</span></button>
+    <button id="tab-settings" onclick="go('settings')"><span class="ni">⚙️</span><span>Cài đặt</span></button>
   </div>
 </nav>
 
@@ -689,7 +814,7 @@ nav{
 const $=id=>document.getElementById(id);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const now=()=>Date.now();
-const mix=a=>[...a].sort(()=>Math.random()-.5);
+const mix=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[r[i],r[j]]=[r[j],r[i]];}return r;};
 const day=t=>new Date(t).toLocaleDateString('sv');
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
@@ -698,6 +823,7 @@ const KEY_STORE='lexi_gemini_key';
 const MODEL_STORE='lexi_gemini_model';
 const THEME_STORE='lexi_theme';
 const DEFAULT_MODEL='gemini-3.5-flash-lite';
+const GOAL=20;
 
 const T={
   vocab:'Từ vựng',
@@ -774,8 +900,21 @@ function save(){
     syncTimer=setTimeout(()=>pushCloud(false),900);
   }
 }
+function drop(id){
+  delete I[id];
+  const d=I._del||{id:'_del',ids:{}};
+  d.ids[id]=now();d.u=now();I._del=d;
+}
+function merge(a,b){
+  const out={...a};
+  for(const k in b)if(!out[k]||(b[k].u||0)>=(out[k].u||0))out[k]=b[k];
+  const ids={...(a._del?.ids||{}),...(b._del?.ids||{})};
+  for(const k in ids)if(out[k]&&ids[k]>=(out[k].u||0))delete out[k];
+  out._del={id:'_del',ids,u:now()};
+  return out;
+}
 function put(x){
-  I[x.id]=x;
+  x.u=now();I[x.id]=x;
   save();
 }
 function confirm2(id){
@@ -792,7 +931,7 @@ function confirm2(id){
 }
 function del(id){
   if(!confirm2(id))return;
-  delete I[id];
+  drop(id);
   save();
   say('Đã xóa.');
   go('lib');
@@ -818,12 +957,12 @@ function saveApiKey(){
   setLS(KEY_STORE,k);
   setLS(MODEL_STORE,md);
   say('Đã lưu API key trên trình duyệt này.',2800);
-  go('lib');
+  go('settings');
 }
 function clearApiKey(){
   delLS(KEY_STORE);
   say('Đã xóa API key.',2500);
-  go('lib');
+  go('settings');
 }
 
 /* Theme toggle */
@@ -841,33 +980,54 @@ function toggleTheme(){
 }
 
 /* Pomodoro Focus Timer */
-let pomoSecs=25*60,pomoTimer=null,pomoRunning=false;
+let pomoSecs=(Number(getLS('lexi_focus'))||25)*60,pomoTimer=null,pomoRunning=false,pomoEnd=0,pomoBreak=false;
 function fmtTime(s){
   const m=String(Math.floor(s/60)).padStart(2,'0');
   const r=String(s%60).padStart(2,'0');
   return m+':'+r;
 }
 function togglePomo(){
-  const btn=$('pomoBtn'),txt=$('pomoTxt');
+  const btn=$('pomoBtn');
   if(pomoRunning){
     clearInterval(pomoTimer);pomoRunning=false;
+    pomoSecs=Math.max(0,Math.ceil((pomoEnd-Date.now())/1000));showPomo();
     if(btn)btn.classList.remove('running');
-    say('Đã tạm dừng phiên Focus.',2000);
+    say('Đã tạm dừng.',2000);
     return;
   }
-  if(pomoSecs<=0)pomoSecs=25*60;
-  pomoRunning=true;
+  if(pomoSecs<=0)pomoSecs=pomoMin(pomoBreak)*60;
+  pomoRunning=true;pomoEnd=Date.now()+pomoSecs*1000;
   if(btn)btn.classList.add('running');
   pomoTimer=setInterval(()=>{
-    pomoSecs--;
-    if(txt)txt.textContent=fmtTime(Math.max(0,pomoSecs));
-    if(pomoSecs<=0){
-      clearInterval(pomoTimer);pomoRunning=false;pomoSecs=25*60;
-      if(btn)btn.classList.remove('running');
-      if(txt)txt.textContent='25:00';
-      say('Hoàn thành 25 phút tập trung! Nghỉ 5 phút nhé 🎉',5000);
-    }
-  },1000);
+    pomoSecs=Math.max(0,Math.ceil((pomoEnd-Date.now())/1000));showPomo();
+    if(pomoSecs>0)return;
+    clearInterval(pomoTimer);pomoRunning=false;
+    if(btn)btn.classList.remove('running');
+    say(pomoBreak?'Hết giờ nghỉ, học tiếp nhé 💪':'Xong phiên tập trung! Bấm đồng hồ để bắt đầu nghỉ 🎉',6000);
+    navigator.vibrate?.(400);
+    pomoBreak=!pomoBreak;pomoSecs=pomoMin(pomoBreak)*60;showPomo();
+  },500);
+}
+function pomoMin(rest){
+  return Number(getLS(rest?'lexi_break':'lexi_focus'))||(rest?5:25);
+}
+function showPomo(){const t=$('pomoTxt');if(t)t.textContent=fmtTime(pomoSecs);}
+function setPomo(f,r){
+  f=Math.round(Number(f));r=Math.round(Number(r));
+  if(!(f>=1&&f<=180&&r>=1&&r<=60))return say('Focus 1–180 phút, nghỉ 1–60 phút.',3000);
+  setLS('lexi_focus',f);setLS('lexi_break',r);
+  clearInterval(pomoTimer);pomoRunning=false;pomoBreak=false;pomoSecs=f*60;showPomo();
+  $('pomoBtn')?.classList.remove('running');$('pomoDlg')?.close();
+  say(`Đã đặt: học ${f} phút, nghỉ ${r} phút. Bấm đồng hồ để bắt đầu.`,3500);
+}
+function openPomoSettings(){
+  let d=$('pomoDlg');
+  if(!d){d=document.createElement('dialog');d.id='pomoDlg';d.style.cssText='border:0;border-radius:16px;padding:18px;width:min(320px,85vw)';document.body.appendChild(d);}
+  d.innerHTML=`<b>⏱ Chỉnh giờ Focus</b><p>${[[15,3],[25,5],[45,10],[50,10]].map(([f,r])=>`<button class="soft" onclick="setPomo(${f},${r})">${f}/${r}</button>`).join(' ')}</p>
+  <label>Phút học<input id="pf" type="number" inputmode="numeric" min="1" max="180" value="${pomoMin(false)}"></label>
+  <label>Phút nghỉ<input id="pr" type="number" inputmode="numeric" min="1" max="60" value="${pomoMin(true)}"></label>
+  <button class="go" onclick="setPomo($('pf').value,$('pr').value)">Lưu</button> <button class="soft" onclick="$('pomoDlg').close()">Đóng</button>`;
+  d.showModal();
 }
 
 /* Data queries & SRS */
@@ -883,8 +1043,12 @@ function rate(x,ok){
   x.iv=ok?Math.min(60,x.iv?x.iv*2.5:1):0;
   x.due=ok?now()+x.iv*864e5:now();
   if(!ok)x.wrong=(x.wrong||0)+1;
+  const first=x.xpd!==day(now());
+  if(ok)x.xpd=day(now());
   put(x);
-  if(ok){
+  const log=I._log||{id:'_log',days:{}},t=log.days[day(now())]||{n:0,ok:0};
+  t.n++;if(ok)t.ok++;log.days[day(now())]=t;put(log);
+  if(ok&&first){
     const s=I._s||{id:'_s',k:'s',xp:0,n:0,last:''};
     const d=day(now());
     s.xp=(Number(s.xp)||0)+10;
@@ -972,9 +1136,9 @@ async function callGemini(prompt,images=[]){
   if(!key)throw new Error('Chưa gắn API key. Vào Thư mục để lưu key, hoặc dùng nút Copy prompt dự phòng.');
   const model=encodeURIComponent(getModel());
   const parts=[{text:prompt},...images.map(im=>({inline_data:{mime_type:im.mime_type,data:im.data}}))];
-  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{
+  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
     method:'POST',
-    headers:{'Content-Type':'application/json'},
+    headers:{'Content-Type':'application/json','x-goog-api-key':key},
     body:JSON.stringify({contents:[{parts}]})
   });
   const data=await res.json().catch(()=>({}));
@@ -1161,7 +1325,7 @@ function seedSample(){
 /* Active nav tab highlight */
 function markNav(v){
   const active=(v==='card')?'study':v;
-  ['home','snap','study','test','lib'].forEach(t=>{
+  ['home','snap','study','test','lib','settings'].forEach(t=>{
     const el=$('tab-'+t);
     if(el)el.classList.toggle('active',t===active);
   });
@@ -1176,41 +1340,131 @@ function go(v){
 
   if(v==='home'){
     const s=getStats();
+    const days=I._log?.days||{};
+    const todayLog=days[day(now())]||{n:0,ok:0};
     const dueV=allRaw('v').filter(due).length;
     const dueQ=allRaw('q').filter(x=>x.wrong&&due(x)).length;
     const totalV=allRaw('v').length;
     const totalQAll=allRaw('q').length;
     const hasKey=!!getKey();
+    const mult=Math.min(2,1+s.n*0.1);
+    const ranks=[
+      {min:0,name:'Tân Binh',stars:1},
+      {min:100,name:'Học Viên',stars:2},
+      {min:300,name:'Chuyên Cần',stars:3},
+      {min:700,name:'Bậc Thầy',stars:4},
+      {min:1500,name:'Thiên Tài',stars:5}
+    ];
+    let rk=ranks[0];
+    ranks.forEach(r=>{if(s.xp>=r.min)rk=r;});
+    // Build 14-week (98-day) activity dot heatmap
+    const dots=[];
+    for(let i=97;i>=0;i--){
+      const dt=day(now()-i*864e5);
+      const cnt=(days[dt]?.n)||0;
+      const cls=cnt>=20?'l4':cnt>=10?'l3':cnt>=4?'l2':cnt>=1?'l1':'';
+      dots.push(`<span class="hm-dot ${cls}" title="${dt}: ${cnt} lượt"></span>`);
+    }
+    const quotes=[
+      {t:'"Một ngày 10 chữ, mười ngày 100 chữ, một tháng là 300 chữ, một năm là cũng thạo khá rồi đấy. Mà chỉ có chí thôi là làm được."',by:'— Chủ tịch Hồ Chí Minh'},
+      {t:'"Thành công là tổng hợp của những nỗ lực nhỏ lặp đi lặp lại mỗi ngày."',by:'— Robert Collier'},
+      {t:'"Ngôn ngữ là tấm bản đồ dẫn lối bạn đến với những chân trời mới."',by:'— Frank Smith'}
+    ];
+    const qToday=quotes[new Date().getDate()%quotes.length];
+
     m.innerHTML=`
-      <div class="hero">
-        <div class="hero-top">
-          <div>
-            <h1>Chào bạn</h1>
-            <div class="hero-sub">Học từ sách giấy &amp; ôn ngắt quãng gọn nhẹ</div>
+      <div class="sec-head" style="margin-bottom:6px">
+        <h2>✨ Trang chủ</h2>
+        <button class="ghost xs" onclick="go('settings')">${hasKey?'🔑 BYOK Sẵn sàng':'🔑 Chưa gắn key'}</button>
+      </div>
+
+      <div class="dash-top">
+        <div class="rank-card">
+          <div class="rank-head">
+            <div class="rank-stars">${'★'.repeat(rk.stars)}<span class="off">${'★'.repeat(5-rk.stars)}</span></div>
+            <span class="rank-pill" onclick="go('study')" style="cursor:pointer">Học ngay →</span>
           </div>
-          <span class="key-chip" onclick="go('lib')">${hasKey?'🔑 BYOK Sẵn sàng':'🔑 Chưa gắn key'}</span>
+          <div class="rank-body">
+            <div class="rank-emblem-wrap">
+              <div class="rank-gem">
+                <svg viewBox="0 0 40 40" width="44" height="44" fill="none">
+                  <path d="M20 4L30 20L20 36L10 20L20 4Z" fill="url(#lxGem)" stroke="#fde8a6" stroke-width="1.2"/>
+                  <path d="M20 4L25 20L20 36L15 20L20 4Z" fill="rgba(255,255,255,0.28)"/>
+                  <defs>
+                    <linearGradient id="lxGem" x1="10" y1="4" x2="30" y2="36" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#fde047"/>
+                      <stop offset="50%" stop-color="#f97316"/>
+                      <stop offset="100%" stop-color="#dc2626"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <div class="rank-name">${rk.name}</div>
+              <div class="rank-sub">${totalV} từ · ${totalQAll} câu</div>
+            </div>
+            <div class="rank-metrics">
+              <div>
+                <div class="rank-lbl">Tổng điểm XP</div>
+                <div class="rank-xp">${s.xp}</div>
+              </div>
+              <div class="rank-line">Hệ số hôm nay: <b>${mult.toFixed(1)}×</b> <span class="rank-lbl">(tối đa 2.0×)</span></div>
+              <div class="rank-line">Lượt hôm nay: <b>${todayLog.n}</b> / ${GOAL}</div>
+            </div>
+          </div>
+          <div class="rank-pills">
+            <span class="rank-pill">🔥 Chuỗi ${s.n} ngày</span>
+            <span class="rank-pill">📘 ${dueV} từ đến hạn</span>
+            <span class="rank-pill">❌ ${dueQ} câu sai</span>
+          </div>
         </div>
-        <div class="stats-row">
-          <div class="stat-box"><div class="stat-val">${s.n}</div><div class="stat-lbl">Chuỗi ngày</div></div>
-          <div class="stat-box"><div class="stat-val">${s.xp}</div><div class="stat-lbl">XP</div></div>
-          <div class="stat-box"><div class="stat-val">${dueV}</div><div class="stat-lbl">Từ đến hạn</div></div>
-          <div class="stat-box"><div class="stat-val">${dueQ}</div><div class="stat-lbl">Câu sai</div></div>
+
+        <div class="act-card">
+          <div class="sec-head" style="margin:0">
+            <h3>Hoạt động học tập</h3>
+            <span class="badge sky">${todayLog.n?Math.round(todayLog.ok/todayLog.n*100):0}% đúng</span>
+          </div>
+          <div class="act-kpis">
+            <div class="act-kpi">
+              <div class="act-kpi-val">🔥 ${s.n}</div>
+              <div class="act-kpi-lbl">Chuỗi hiện tại</div>
+            </div>
+            <div class="act-kpi">
+              <div class="act-kpi-val">${todayLog.n}/${GOAL}</div>
+              <div class="act-kpi-lbl">Mục tiêu hôm nay</div>
+            </div>
+          </div>
+          <div>
+            <div class="hm-wrap"><div class="hm-grid">${dots.join('')}</div></div>
+            <div class="hm-legend">
+              <span>Ít</span>
+              <span class="hm-dot"></span><span class="hm-dot l1"></span><span class="hm-dot l2"></span><span class="hm-dot l3"></span><span class="hm-dot l4"></span>
+              <span>Nhiều</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="sec-label">Bắt đầu nhanh</div>
-      <div class="grid-2">
+      <div class="quote-card">
+        <div class="quote-ico">📜</div>
+        <div>
+          <div class="quote-txt">${qToday.t}</div>
+          <div class="quote-by">${qToday.by}</div>
+        </div>
+      </div>
+
+      <div class="sec-label">Thao tác nhanh</div>
+      <div class="quick-grid grid-2">
         <button class="quick-btn" onclick="go('snap')">
-          <span class="qb-ico">📷</span>
-          <span class="qb-txt"><span class="qb-title">Chụp nạp</span><span class="qb-sub">Sách &amp; đề cũ</span></span>
+          <span class="qb-ico">➕</span>
+          <span class="qb-txt"><span class="qb-title">Thêm tạo đề</span><span class="qb-sub">Sách &amp; đề cũ</span></span>
         </button>
         <button class="quick-btn sky-ico" onclick="startStudy('mix')">
-          <span class="qb-ico">🔁</span>
-          <span class="qb-txt"><span class="qb-title">Ôn từ SRS</span><span class="qb-sub">${dueV} cần ôn</span></span>
+          <span class="qb-ico">📚</span>
+          <span class="qb-txt"><span class="qb-title">Từ vựng</span><span class="qb-sub">${dueV} đến hạn</span></span>
         </button>
         <button class="quick-btn red-ico" onclick="openTest(true)">
           <span class="qb-ico">❌</span>
-          <span class="qb-txt"><span class="qb-title">Câu sai</span><span class="qb-sub">${dueQ} đến hạn</span></span>
+          <span class="qb-txt"><span class="qb-title">Câu sai</span><span class="qb-sub">${dueQ} cần làm lại</span></span>
         </button>
         <button class="quick-btn gold-ico" onclick="openTest(false)">
           <span class="qb-ico">📝</span>
@@ -1219,16 +1473,16 @@ function go(v){
       </div>
 
       ${(totalV+totalQAll===0)?`
-      <div class="card card-flat" style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div class="card card-flat" style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px">
         <div>
           <b style="font-size:13px">Chưa có dữ liệu</b>
-          <small>Chụp ảnh sách hoặc nạp nhanh bộ mẫu để thử ngay.</small>
+          <small>Vào <b>Thêm tạo đề</b> chụp ảnh sách hoặc nạp nhanh bộ mẫu để thử ngay.</small>
         </div>
         <button class="soft sm" onclick="seedSample()">Nạp mẫu</button>
       </div>`:`
-      <div class="card card-tight card-flat" style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div class="card card-tight card-flat" style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px">
         <small style="margin:0">Kho hiện tại: <b style="color:var(--ink)">${totalV}</b> từ · <b style="color:var(--ink)">${totalQAll}</b> câu hỏi · <b style="color:var(--ink)">${folders().length}</b> thư mục</small>
-        <button class="ghost xs" onclick="go('lib')">Mở kho →</button>
+        <button class="ghost xs" onclick="go('lib')">Mở Thư mục →</button>
       </div>`}`;
     return;
   }
@@ -1237,7 +1491,7 @@ function go(v){
     const hasKey=!!getKey();
     const curFo=snapState.fo!==''?snapState.fo:folder;
     m.innerHTML=`
-      <div class="sec-head"><h2>Nạp tài liệu</h2><span class="badge ${hasKey?'':'muted'}">${hasKey?E(getModel()):'BYOK / 0đ'}</span></div>
+      <div class="sec-head"><h2>➕ Thêm tạo đề</h2><span class="badge ${hasKey?'':'muted'}">${hasKey?E(getModel()):'BYOK / 0đ'}</span></div>
 
       <div class="card card-tight">
         <div class="grid-2">
@@ -1332,7 +1586,7 @@ function go(v){
       return;
     }
     m.innerHTML=`
-      <div class="sec-head"><h2>Học từ SRS</h2><span class="badge">${dueCnt} đến hạn</span></div>
+      <div class="sec-head"><h2>📚 Từ vựng</h2><span class="badge">${dueCnt} đến hạn</span></div>
       <div class="seg">
         <button class="active" onclick="studyTab='now';go('study')">Học ngay</button>
         <button onclick="studyTab='path';go('study')">🗺️ Lộ trình</button>
@@ -1397,15 +1651,30 @@ function go(v){
     const vList=all('v').filter(x=>libTypeFilter==='all'||x.type===libTypeFilter);
     const qList=(libTypeFilter==='all'||libTypeFilter==='q')?all('q'):[];
     const items=libTypeFilter==='q'?qList:(libTypeFilter==='all'?[...vList,...qList]:vList);
+    m.innerHTML=`
+      <div class="sec-head"><h2>📁 Thư mục &amp; Bộ từ</h2><span class="badge muted">${items.length} mục</span></div>
+      ${folderSelectHtml(`${folders().length} thư mục`)}
+
+      <div class="row-tight" style="margin:6px 0 8px">
+        ${[['all','Tất cả'],['vocab','Từ vựng'],['collocation','Colloc.'],['phrasal_verb','Phrasal'],['word_form','Word form'],['q','Câu hỏi']].map(([k,lbl])=>
+          `<button class="xs ${libTypeFilter===k?'go':'ghost'}" onclick="libTypeFilter='${k}';go('lib')">${lbl}</button>`
+        ).join('')}
+        <button class="soft xs" onclick="go('snap')">➕ Thêm bộ mới</button>
+      </div>
+
+      ${renderLibGroupedHtml(items)}`;
+    return;
+  }
+
+  if(v==='settings'){
     const hasKey=!!getKey();
     m.innerHTML=`
-      <div class="sec-head"><h2>Thư mục &amp; Cài đặt</h2><span class="badge muted">${items.length} mục</span></div>
-      ${folderSelectHtml()}
+      <div class="sec-head"><h2>⚙️ Cài đặt</h2><span class="badge ${cloudUser?'':'muted'}">${cloudUser?'Đã đăng nhập':'Offline'}</span></div>
 
-      <details class="card" ${cloudUser?'':'open'}>
-        <summary><span>☁️ Tài khoản &amp; Đồng bộ</span><span class="badge ${cloudUser?'':'muted'}" id="cloudBadge">${cloudUser?'Đã đăng nhập':'Offline'}</span></summary>
+      <details class="card" open>
+        <summary><span>☁️ Tài khoản &amp; Đồng bộ (Supabase)</span><span class="badge ${cloudUser?'':'muted'}" id="cloudBadge">${cloudUser?'Đã đăng nhập':'Offline'}</span></summary>
         <div class="det-body">
-          <small id="accountStatus">${cloudUser?`Đã đăng nhập: ${E(cloudUser.email||'tài khoản')}`:'Chưa đăng nhập · dữ liệu lưu trên máy này'}</small>
+          <small id="accountStatus">${cloudUser?`Đã đăng nhập: ${E(cloudUser.email||'tài khoản')} · Tự động đồng bộ`:'Chưa đăng nhập · dữ liệu lưu trên máy này'}</small>
           <input id="displayName" placeholder="Tên hiển thị (khi đăng ký / đăng đề công khai)">
           <input id="authEmail" type="email" autocomplete="email" placeholder="Email">
           <input id="authPassword" type="password" autocomplete="current-password" placeholder="Mật khẩu (tối thiểu 6 ký tự)">
@@ -1418,7 +1687,7 @@ function go(v){
             <button class="ghost sm" id="signOutBtn" onclick="signOut()" ${cloudUser?'':'disabled'}>Đăng xuất</button>
           </div>
           <details style="margin-top:10px">
-            <summary style="font-size:12px;color:var(--sky);cursor:pointer;font-weight:600">⚙️ SQL tạo bảng đề công khai (Supabase)</summary>
+            <summary style="font-size:12px;color:var(--sky);cursor:pointer;font-weight:600">⚙️ SQL tạo bảng đề &amp; từ công khai (Supabase)</summary>
             <div class="sql-box" id="pubSqlBox">create table if not exists public.public_tests (
   id uuid default gen_random_uuid() primary key,
   code text unique not null,
@@ -1450,12 +1719,12 @@ alter table public.public_vocab enable row level security;
 create policy "Public vocab read" on public.public_vocab for select using (true);
 create policy "Auth vocab insert" on public.public_vocab for insert with check (auth.uid() = owner_id);
 create policy "Owner vocab delete" on public.public_vocab for delete using (auth.uid() = owner_id);</div>
-            <button class="soft xs" style="margin-top:6px" onclick="copyText($('pubSqlBox').textContent,'Đã copy SQL tạo bảng public_tests.')">📋 Copy SQL</button>
+            <button class="soft xs" style="margin-top:6px" onclick="copyText($('pubSqlBox').textContent,'Đã copy SQL tạo bảng công khai.')">📋 Copy SQL</button>
           </details>
         </div>
       </details>
 
-            <details class="card" ${hasKey?'':'open'}>
+      <details class="card" ${hasKey?'':'open'}>
         <summary><span>🔑 AI API Key (BYOK)</span><span class="badge ${hasKey?'':'red'}">${hasKey?'Đã lưu':'Chưa có'}</span></summary>
         <div class="det-body">
           <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px 12px;margin:2px 0 8px;border-radius:12px;background:var(--sky-soft);color:var(--sky);border:1px solid color-mix(in srgb,var(--sky) 28%,transparent);font-weight:650;font-size:13px;text-decoration:none">🔗 Mở Google AI Studio để lấy API Key</a>
@@ -1476,6 +1745,16 @@ create policy "Owner vocab delete" on public.public_vocab for delete using (auth
       </details>
 
       <details class="card">
+        <summary><span>⏱ Giờ Focus &amp; Giao diện</span><span class="badge muted">${pomoMin(false)}/${pomoMin(true)}p</span></summary>
+        <div class="det-body">
+          <div class="row">
+            <button class="soft sm" onclick="openPomoSettings()">⏱ Chỉnh giờ Focus</button>
+            <button class="ghost sm" onclick="toggleTheme()">🌓 Đổi Sáng / Tối</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="card">
         <summary><span>💾 Sao lưu JSON</span><span class="badge muted">Export / Import</span></summary>
         <div class="det-body">
           <small>Tải bản sao lưu để không mất dữ liệu khi xóa bộ nhớ trình duyệt.</small>
@@ -1487,15 +1766,8 @@ create policy "Owner vocab delete" on public.public_vocab for delete using (auth
             </label>
           </div>
         </div>
-      </details>
-
-      <div class="row-tight" style="margin:10px 0 6px">
-        ${[['all','Tất cả'],['vocab','Từ vựng'],['collocation','Colloc.'],['phrasal_verb','Phrasal'],['word_form','Word form'],['q','Câu hỏi']].map(([k,lbl])=>
-          `<button class="xs ${libTypeFilter===k?'go':'ghost'}" onclick="libTypeFilter='${k}';go('lib')">${lbl}</button>`
-        ).join('')}
-      </div>
-
-      ${renderLibGroupedHtml(items)}`;
+      </details>`;
+    return;
   }
 }
 
@@ -2013,7 +2285,7 @@ function importBackup(e){
     try{
       const d=JSON.parse(r.result);
       if(d&&typeof d==='object'&&!Array.isArray(d)){
-        I=d;save();
+        for(const k in d)d[k].u=now();I=merge(I,d);save();
         say('Đã khôi phục dữ liệu.',2600);
         go('lib');
       }else{
@@ -2083,7 +2355,7 @@ async function signUp(){
   if(error)return say('Chưa tạo được tài khoản: '+error.message);
   if(data.session){
     cloudUser=data.user;await syncCloud(true);authStatus();
-    say('Tạo tài khoản thành công và đã đồng bộ!',2800);go('lib');
+    say('Tạo tài khoản thành công và đã đồng bộ!',2800);go('settings');
   }else{
     say('Đã gửi email xác nhận. Mở hộp thư để kích hoạt rồi đăng nhập.');
   }
@@ -2096,40 +2368,37 @@ async function signIn(){
   const {data,error}=await sb.auth.signInWithPassword({email,password});
   if(error)return say('Đăng nhập chưa thành công: '+error.message);
   cloudUser=data.user;await syncCloud(true);authStatus();
-  say('Đăng nhập thành công. Đã đồng bộ dữ liệu.',2600);go('lib');
+  say('Đăng nhập thành công. Đã đồng bộ dữ liệu.',2600);go('settings');
 }
 async function signOut(){
   if(!sb)return;
   const {error}=await sb.auth.signOut();
   if(error)return say('Chưa đăng xuất được: '+error.message);
   cloudUser=null;cloudReady=false;authStatus();
-  say('Đã đăng xuất. Dữ liệu trên máy vẫn được giữ.',2400);go('lib');
+  say('Đã đăng xuất. Dữ liệu trên máy vẫn được giữ.',2400);go('settings');
 }
 async function pushCloud(showMsg=true){
-  if(!sb||!cloudUser||!cloudReady||syncBusy)return;
-  syncBusy=true;
-  try{
-    const {error}=await sb.from('user_data').upsert({owner_id:cloudUser.id,data:I,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
-    if(error)throw error;
-    if(showMsg)say('Đã tải dữ liệu lên tài khoản.',2200);
-  }catch(e){
-    if(showMsg)say('Chưa tải lên được: '+(e.message||'Thử đồng bộ lại.'));
-  }finally{syncBusy=false;}
+  if(cloudReady)await syncCloud(showMsg);
 }
 async function syncCloud(showMsg=true){
-  if(!sb||!cloudUser||syncBusy)return;
-  syncBusy=true;cloudReady=false;
+  if(!sb||!cloudUser)return;
+  if(syncBusy){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncCloud(false),1500);return;}
+  syncBusy=true;
   try{
-    const {data,error}=await sb.from('user_data').select('data').eq('owner_id',cloudUser.id).maybeSingle();
+    const uid=cloudUser.id;
+    const {data,error}=await sb.from('user_data').select('data').eq('owner_id',uid).maybeSingle();
     if(error)throw error;
-    if(data?.data&&typeof data.data==='object')I={...data.data,...I};
-    const {error:upErr}=await sb.from('user_data').upsert({owner_id:cloudUser.id,data:I,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+    const prev=getLS('lexi_owner');
+    if(prev&&prev!==uid){setLS('lexi_backup_'+prev,JSON.stringify(I));I={};}
+    setLS('lexi_owner',uid);
+    I=merge(data?.data||{},I);
+    const {error:upErr}=await sb.from('user_data').upsert({owner_id:uid,data:I,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
     if(upErr)throw upErr;
-    try{localStorage.setItem(STORE_KEY,JSON.stringify(I));}catch(e){}
+    setLS(STORE_KEY,JSON.stringify(I));
     cloudReady=true;authStatus();
     if(showMsg)say('Đã đồng bộ dữ liệu với tài khoản.',2400);
   }catch(e){
-    cloudReady=true;authStatus();
+    cloudReady=false;authStatus();
     if(showMsg)say('Đồng bộ chưa thành công: '+(e.message||'Kiểm tra Supabase.'));
   }finally{syncBusy=false;}
 }
@@ -2808,6 +3077,17 @@ applyTheme(getLS(THEME_STORE,''));
 loadData();
 go('home');
 initCloud();
+
+/* Góc tiến độ: mục tiêu ngày, 7 ngày, điểm yếu */
+function weakWords(){return all('v').filter(x=>x.wrong).sort((a,b)=>b.wrong-a.wrong).slice(0,10);}
+function progressHtml(){
+  const weak=weakWords();
+  return weak.length?`<div class="card card-tight" style="margin-top:12px"><div class="sec-head" style="margin:0 0 6px"><h3>🩺 Từ hay sai cần ưu tiên</h3><button class="go xs" onclick="startStudy('mix',weakWords(),'Điểm yếu')">Ôn điểm yếu ngay</button></div><div class="stage-chips" style="margin:0">${weak.slice(0,6).map(x=>`<span class="badge red">${E(x.term)} · sai ${Number(x.wrong)}</span>`).join('')}</div></div>`:'';
+}
+const baseGo=go;
+go=function(v){baseGo(v);if(v==='home')$('m').insertAdjacentHTML('beforeend',progressHtml());};
+if(view==='home')go('home');
+showPomo();
 </script>
 </body>
 </html>
