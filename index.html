@@ -1200,7 +1200,7 @@ async function callGemini(prompt,images=[]){
     const {data:sess}=await sb.auth.getSession();
     const token=sess?.session?.access_token;
     if(!token)throw new Error('Phiên đăng nhập hết hạn. Hãy đăng nhập lại trong tab Cài đặt.');
-    const res=await fetch(`${SUPABASE_URL}/functions/v1/ai-proxy`,{
+    const res=await fetch(`${SUPABASE_URL}/functions/v1/hyper-endpoint`,{
       method:'POST',
       headers:{
         'Content-Type':'application/json',
