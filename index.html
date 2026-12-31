@@ -566,6 +566,97 @@ nav{
   padding:10px;overflow-x:auto;white-space:pre;margin-top:6px;
 }
 
+
+/* 10-word Learning Roadmap Stages */
+.stage-card{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:14px;margin:10px 0;box-shadow:0 6px 18px rgba(15,92,77,.05);
+  position:relative;overflow:hidden;
+}
+.stage-card.done{border-color:color-mix(in srgb,var(--a2) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--a-soft) 45%,var(--card)),var(--card))}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.stage-num{
+  display:inline-flex;align-items:center;gap:6px;font-family:Fraunces,serif;
+  font-size:16px;font-weight:700;color:var(--ink);
+}
+.stage-chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 10px}
+.stage-chip{
+  font-size:11px;padding:2px 8px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--line);color:var(--ink);
+}
+.stage-chip.ok{background:var(--a-soft);border-color:color-mix(in srgb,var(--a2) 30%,transparent);color:var(--a)}
+
+
+/* --- Desktop Dashboard + Mobile Responsive Polish --- */
+.stage-grid,.pub-grid,.lib-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.set-group{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:12px 14px;margin:10px 0;box-shadow:0 6px 18px rgba(15,92,77,.05);
+}
+.set-group summary{
+  list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  cursor:pointer;font-weight:700;font-size:14px;color:var(--ink);
+}
+.set-group summary::-webkit-details-marker{display:none}
+.set-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
+.set-list-item{
+  padding:9px 10px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface);margin:6px 0;
+}
+.roadmap-card{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:14px 16px;margin:10px 0;box-shadow:0 8px 22px rgba(15,92,77,.06);
+}
+.roadmap-card.active{
+  border-color:color-mix(in srgb,var(--a2) 55%,var(--line));
+  box-shadow:0 10px 26px rgba(15,92,77,.12);
+}
+.pick-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
+  font-size:12px;font-weight:600;background:var(--surface);border:1px solid var(--line);
+  cursor:pointer;user-select:none;
+}
+.pick-chip input{width:auto;margin:0;accent-color:var(--a)}
+
+@media(min-width:900px){
+  body{
+    max-width:1180px;
+    margin:0 auto;
+    padding:22px 26px 40px 248px;
+  }
+  .topbar{
+    position:sticky;top:14px;z-index:20;
+    margin-bottom:18px;
+    padding:10px 16px;
+  }
+  nav{
+    position:fixed;
+    top:22px;left:22px;bottom:22px;right:auto;
+    width:206px;
+    border-radius:24px;
+    border:1px solid color-mix(in srgb,var(--line) 88%,transparent);
+    padding:18px 12px;
+    box-shadow:0 14px 36px rgba(15,92,77,.09);
+    display:flex;flex-direction:column;justify-content:flex-start;
+  }
+  .nav-inner{
+    flex-direction:column;gap:8px;max-width:none;width:100%;margin:0;
+  }
+  .nav-inner button{
+    flex-direction:row;justify-content:flex-start;gap:12px;
+    padding:12px 14px;font-size:14px;border-radius:14px;width:100%;
+    text-align:left;
+  }
+  .nav-inner button .ni{font-size:19px}
+  .stage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .pub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .lib-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stats-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hero{padding:26px 28px}
+  #msg{max-width:680px;margin:0 auto 12px}
+}
+
 </style>
 </head>
 <body>
@@ -634,6 +725,10 @@ let lastCardWasRetry=false;
 let instantTest=null;
 let instantTestTitle='';
 let testTab='all'; // 'all' | 'wrong' | 'public'
+let studyTab='now'; // 'now' | 'path' | 'public'
+let lastSessionWords=[];
+let activeStageLabel='';
+let publicVocab=[],pubVocabLoaded=false,pubVocabQuery='',pubVocabTopic='all';
 
 /* Supabase Cloud Sync & Public Shared Tests */
 const SUPABASE_URL='https://jokneggplfqbvihjugvi.supabase.co';
@@ -645,7 +740,8 @@ let publicTests=[],publicLoaded=false,publicQuery='',publicSubject='all';
 /* Persistent Snap State (keeps images & inputs across tab switches) */
 let snapFiles=[];
 let snapPreviews=[]; // [{name, url, size}]
-let snapState={kind:'v',fo:'',req:'',js:''};
+let snapState={kind:'v',fo:'',set:'',req:'',js:''};
+let activeRoadmapId='';
 
 /* Safe storage helpers */
 function getLS(k,fallback=''){
@@ -801,12 +897,14 @@ function rate(x,ok){
 }
 
 /* Pronunciation */
-function speak(text){
+let autoSpeak=getLS('lexi_autospeak','0')==='1';
+function toggleAutoSpeak(v){autoSpeak=!!v;setLS('lexi_autospeak',autoSpeak?'1':'0');say(autoSpeak?'Đã bật tự đọc từ khi mở/lật thẻ.':'Đã tắt tự đọc từ.',1800);}
+function speak(text,rateVal=0.9){
   if(!('speechSynthesis' in window))return say('Trình duyệt không hỗ trợ đọc phát âm.',2500);
   try{
     window.speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);
-    u.lang='en-US';u.rate=0.92;
+    const u=new SpeechSynthesisUtterance(String(text||''));
+    u.lang='en-US';u.rate=rateVal;
     window.speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -910,6 +1008,7 @@ async function readWithAI(btn){
   if(!files.length)return say('Hãy chọn hoặc chụp ảnh trước.');
   const k=$('kind').value;
   const f=($('fo')?.value||'').trim();
+  const setName=($('setName')?.value||snapState.set||'').trim()||f||'Chung';
   const extra=($('req')?.value||'').trim();
   btn.disabled=true;
   say('AI đang đọc & nén ảnh…');
@@ -920,6 +1019,7 @@ async function readWithAI(btn){
       ...x,
       k,
       f,
+      set:setName,
       type:k==='v'?(T[x.type]?x.type:'vocab'):undefined
     }));
     if(!draft.length){btn.disabled=false;return say('Không tìm thấy mục hợp lệ trong ảnh.');}
@@ -1000,16 +1100,17 @@ function paste(kind){
   try{
     const a=parseJsonArray($('js')?.value||'');
     const f=($('fo')?.value||'').trim();
+    const setName=($('setName')?.value||snapState.set||'').trim()||f||'Chung';
     const n=now();
     let count=0;
     if(kind==='v'){
       a.filter(x=>x&&x.term&&x.meaning).forEach((x,i)=>{
-        put({...x,type:T[x.type]?x.type:'vocab',k:'v',f,id:'i'+n+'_'+i});
+        put({...x,type:T[x.type]?x.type:'vocab',k:'v',f,set:setName,id:'i'+n+'_'+i});
         count++;
       });
     }else{
       a.filter(x=>x&&x.stem&&Array.isArray(x.options)&&x.options.length).forEach((x,i)=>{
-        put({...x,answer:Number(x.answer)||0,explain:x.explain||'',k:'q',f,id:'q'+n+'_'+i});
+        put({...x,answer:Number(x.answer)||0,explain:x.explain||'',k:'q',f,set:setName,id:'q'+n+'_'+i});
         count++;
       });
     }
@@ -1029,6 +1130,7 @@ function addManual(){
     id:'i'+now(),
     k:'v',
     f:($('fo')?.value||'').trim(),
+    set:($('setName')?.value||snapState.set||'').trim()||($('fo')?.value||'').trim()||'Chung',
     term,
     type:$('wt')?.value||'vocab',
     pos:($('wp')?.value||'').trim(),
@@ -1147,12 +1249,17 @@ function go(v){
             </select>
           </div>
           <div>
-            <small>Thư mục</small>
-            <input id="fo" placeholder="VD: Đề 5" value="${E(curFo)}" list="fl" oninput="snapState.fo=this.value">
+            <small>Thư mục (Nhóm lớn)</small>
+            <input id="fo" placeholder="VD: Tổng ôn từ vựng" value="${E(curFo)}" list="fl" oninput="snapState.fo=this.value">
             <datalist id="fl">${folders().map(f=>`<option value="${E(f)}"></option>`).join('')}</datalist>
           </div>
         </div>
-        <input id="req" value="${E(snapState.req)}" oninput="snapState.req=this.value" placeholder="Yêu cầu thêm (VD: chỉ lấy từ highlight)">
+        <div style="margin-top:6px">
+          <small>Bộ từ / Bộ đề (Chủ đề con — kiểu OpenQuiz)</small>
+          <input id="setName" placeholder="VD: Chủ đề 1 - Environment" value="${E(snapState.set)}" list="sl" oninput="snapState.set=this.value">
+          <datalist id="sl">${allSetNames().map(s=>`<option value="${E(s)}"></option>`).join('')}</datalist>
+        </div>
+        <input id="req" style="margin-top:6px" value="${E(snapState.req)}" oninput="snapState.req=this.value" placeholder="Yêu cầu thêm (VD: chỉ lấy từ highlight)">
       </div>
 
       <div class="card">
@@ -1216,8 +1323,21 @@ function go(v){
   if(v==='study'){
     const list=all('v');
     const dueCnt=list.filter(due).length;
+    if(studyTab==='path'){
+      m.innerHTML=renderStudyPathHtml(list);
+      return;
+    }
+    if(studyTab==='public'){
+      openPublicVocabTab(false);
+      return;
+    }
     m.innerHTML=`
       <div class="sec-head"><h2>Học từ SRS</h2><span class="badge">${dueCnt} đến hạn</span></div>
+      <div class="seg">
+        <button class="active" onclick="studyTab='now';go('study')">Học ngay</button>
+        <button onclick="studyTab='path';go('study')">🗺️ Lộ trình</button>
+        <button onclick="openPublicVocabTab(false)">🌐 Công khai</button>
+      </div>
       ${folderSelectHtml(`${list.length} từ`)}
       <div class="card card-tight" style="padding:10px">
         <button class="full go" style="padding:11px;font-size:14px" onclick="startStudy('mix')">🎲 Trộn tất cả (${dueCnt||list.length})</button>
@@ -1259,7 +1379,11 @@ function go(v){
       </details>
 
       <div class="card card-flat card-tight">
-        <small style="margin:0">Phân loại hỗ trợ: <b style="color:var(--ink)">Từ vựng · Collocation · Phrasal verb · Word form</b>. Mỗi lượt nhớ đúng cộng <b>+10 XP</b> và tăng khoảng cách ôn.</small>
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;margin-bottom:6px">
+          <span style="font-size:13px;font-weight:600">🔊 Tự phát âm khi mở / lật thẻ</span>
+          <input type="checkbox" ${autoSpeak?'checked':''} onchange="toggleAutoSpeak(this.checked)">
+        </label>
+        <small style="margin:0">Phân loại hỗ trợ: <b style="color:var(--ink)">Từ vựng · Collocation · Phrasal verb · Word form</b>. Có cả nút <b>Nghe</b> &amp; <b>Chậm</b> để luyện phát âm theo.</small>
       </div>`;
     return;
   }
@@ -1309,7 +1433,23 @@ function go(v){
 alter table public.public_tests enable row level security;
 create policy "Public read" on public.public_tests for select using (true);
 create policy "Auth insert" on public.public_tests for insert with check (auth.uid() = owner_id);
-create policy "Owner delete" on public.public_tests for delete using (auth.uid() = owner_id);</div>
+create policy "Owner delete" on public.public_tests for delete using (auth.uid() = owner_id);
+
+create table if not exists public.public_vocab (
+  id uuid default gen_random_uuid() primary key,
+  code text unique not null,
+  title text not null,
+  topic text default 'Tiếng Anh',
+  description text default '',
+  owner_id uuid references auth.users(id) on delete cascade,
+  author_name text default 'Người học',
+  items jsonb not null,
+  created_at timestamptz default now()
+);
+alter table public.public_vocab enable row level security;
+create policy "Public vocab read" on public.public_vocab for select using (true);
+create policy "Auth vocab insert" on public.public_vocab for insert with check (auth.uid() = owner_id);
+create policy "Owner vocab delete" on public.public_vocab for delete using (auth.uid() = owner_id);</div>
             <button class="soft xs" style="margin-top:6px" onclick="copyText($('pubSqlBox').textContent,'Đã copy SQL tạo bảng public_tests.')">📋 Copy SQL</button>
           </details>
         </div>
@@ -1318,7 +1458,14 @@ create policy "Owner delete" on public.public_tests for delete using (auth.uid()
             <details class="card" ${hasKey?'':'open'}>
         <summary><span>🔑 AI API Key (BYOK)</span><span class="badge ${hasKey?'':'red'}">${hasKey?'Đã lưu':'Chưa có'}</span></summary>
         <div class="det-body">
-          <small>Chỉ lưu cục bộ trên trình duyệt này (localStorage). Không chia sẻ link kèm key.</small>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px 12px;margin:2px 0 8px;border-radius:12px;background:var(--sky-soft);color:var(--sky);border:1px solid color-mix(in srgb,var(--sky) 28%,transparent);font-weight:650;font-size:13px;text-decoration:none">🔗 Mở Google AI Studio để lấy API Key</a>
+          <div style="font-size:12px;line-height:1.55;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px">
+            <b style="color:var(--ink)">Cách lấy key (miễn phí):</b><br>
+            1. Bấm link trên → đăng nhập Google.<br>
+            2. Chọn <b>Create API key</b> → chọn project (hoặc tạo mới).<br>
+            3. Bấm <b>Copy</b> key bắt đầu bằng <code>AIza…</code> rồi dán vào ô dưới.<br>
+            4. Key chỉ lưu trên máy bạn (<code>localStorage</code>) — không gửi cho người khác.
+          </div>
           <input id="apiKey" type="password" value="${E(getKey())}" placeholder="Dán Gemini API Key (AIza...)">
           <input id="apiModel" value="${E(getModel())}" placeholder="Model (mặc định: gemini-3.5-flash-lite)">
           <div class="row" style="margin-top:6px">
@@ -1348,29 +1495,23 @@ create policy "Owner delete" on public.public_tests for delete using (auth.uid()
         ).join('')}
       </div>
 
-      ${items.length?items.map(x=>`
-        <div class="lib-item">
-          <div class="lib-head">
-            <div class="lib-title">${E(x.term||x.stem)}</div>
-            <button class="danger xs" onclick="del('${x.id}')">Xóa</button>
-          </div>
-          ${x.meaning?`<div class="lib-mean">${E(x.meaning)}</div>`:''}
-          <div class="lib-meta">
-            <span class="badge muted">📁 ${E(x.f||'Chưa xếp')}</span>
-            <span class="badge ${x.k==='q'?'sky':''}">${E(x.k==='q'?'Câu hỏi':(T[x.type]||'Từ vựng'))}</span>
-            ${x.wrong?`<span class="badge red">Sai ${x.wrong}</span>`:''}
-            ${x.k==='v'?`<button class="ghost xs" onclick="speak('${E(x.term).replace(/'/g,"\\'")}')">🔊</button>`:''}
-          </div>
-        </div>`).join('')
-        :`<div class="card card-flat" style="text-align:center"><small>Chưa có mục phù hợp. Vào <b>Chụp</b> để nạp thêm.</small></div>`}`;
+      ${renderLibGroupedHtml(items)}`;
   }
 }
 
 /* Study flow */
-function startStudy(md){
+function startStudy(md,customList=null,stageLabel=''){
   mode=md;
-  const dueList=all('v').filter(due);
-  queue=mix(dueList.length?dueList:all('v'));
+  activeStageLabel=stageLabel||'';
+  if(Array.isArray(customList)&&customList.length){
+    queue=mix(customList);
+    lastSessionWords=[...customList];
+  }else{
+    const dueList=all('v').filter(due);
+    const chosen=dueList.length?dueList:all('v');
+    queue=mix(chosen);
+    lastSessionWords=[...chosen];
+  }
   totalQ=queue.length;
   renderCard();
 }
@@ -1392,7 +1533,10 @@ function cardInfoHtml(x){
           <h2 style="color:var(--a)">${E(x.term)}</h2>
           ${x.ipa?`<small>${E(x.ipa)}</small>`:''}
         </div>
-        <button class="soft xs" onclick="speak('${E(x.term).replace(/'/g,"\\'")}')">🔊 Nghe</button>
+        <div class="row-tight" style="flex-shrink:0">
+          <button class="soft xs" onclick="speak('${E(x.term).replace(/'/g,"\\'")}',0.9)">🔊 Nghe</button>
+          <button class="ghost xs" onclick="speak('${E(x.term).replace(/'/g,"\\'")}',0.62)" title="Nghe chậm để đọc theo">🐢 Chậm</button>
+        </div>
       </div>
       <div class="detail-grid">
         ${rows.map(([k,v])=>`<div class="detail-row"><b>${E(k)}</b><span>${E(v)}</span></div>`).join('')}
@@ -1403,14 +1547,19 @@ function renderCard(){
   view='card';markNav('study');say('');
   cur=queue.shift();
   if(!cur){
+    const canQuiz=lastSessionWords.length>=1;
+    const quizLbl=activeStageLabel
+      ?`📝 Làm đề ôn ${activeStageLabel} (${lastSessionWords.length} câu)`
+      :`📝 Tạo đề trắc nghiệm ôn lại (${lastSessionWords.length} câu)`;
     $('m').innerHTML=`
       <div class="hero" style="text-align:center">
         <h1>Hoàn thành 🎉</h1>
-        <div class="hero-sub">Đã ôn xong lượt này. Chuỗi ngày &amp; XP đã được cộng!</div>
+        <div class="hero-sub">${activeStageLabel?`Đã học xong ${E(activeStageLabel)}!`:'Đã ôn xong lượt này.'} Chuỗi ngày &amp; XP đã được cộng.</div>
       </div>
+      ${canQuiz?`<button class="full go" style="padding:12px;margin-bottom:8px;font-size:14px" onclick="quizLastSession()">${E(quizLbl)}</button>`:''}
       <div class="row">
-        <button class="go" onclick="go('home')">Về Nhà</button>
-        <button class="soft" onclick="go('study')">Chọn chế độ khác</button>
+        <button class="soft" onclick="studyTab='${activeStageLabel?'path':'now'}';go('study')">${activeStageLabel?'🗺️ Về lộ trình':'Chọn chế độ khác'}</button>
+        <button class="ghost" onclick="go('home')">Về Nhà</button>
       </div>`;
     return;
   }
@@ -1439,9 +1588,11 @@ function renderCard(){
         <small style="margin-top:8px">Chạm thẻ hoặc bấm Lật để xem nghĩa</small>
       </div>
       <div class="row" style="margin-top:10px">
-        <button class="soft" onclick="speak('${E(x.term).replace(/'/g,"\\'")}')">🔊 Phát âm</button>
+        <button class="soft" onclick="speak('${E(x.term).replace(/'/g,"\\'")}',0.9)">🔊 Nghe</button>
+        <button class="ghost" onclick="speak('${E(x.term).replace(/'/g,"\\'")}',0.62)">🐢 Chậm</button>
         <button class="go" onclick="back()">Lật thẻ</button>
       </div>`;
+    if(autoSpeak)setTimeout(()=>speak(x.term,0.9),160);
   }else if(md==='mcq'){
     const others=mix(all('v').filter(y=>y.id!==x.id)).slice(0,3);
     const opts=mix([x,...others]);
@@ -1695,7 +1846,20 @@ function copyWord(id){
   const q=findQ(id);const box=$(id);
   const t=String(window.getSelection?window.getSelection():'').trim();
   if(!q||!box||!t||t.length>60||!box.textContent.includes(t))return say('Hãy bôi đen từ trong câu này trước.');
-  copyText(`Giải nghĩa "${t}" (ngữ cảnh: ${q.stem}). Chỉ trả về JSON mảng [ ${VF} ]`,`Đã copy prompt cho "${t}".`);
+  const fName=q.f||'';
+  const exists=Object.values(I).some(x=>x.k==='v'&&String(x.term||'').trim().toLowerCase()===t.toLowerCase()&&(x.f||'')===fName);
+  if(!exists){
+    put({
+      id:'i'+now(),k:'v',f:fName,term:t,type:'vocab',
+      meaning:'Chưa có nghĩa',
+      example:q.stem||'',
+      extra:'Tự thêm khi Copy từ trong đề thi; hãy bổ sung nghĩa khi học.'
+    });
+  }
+  copyText(
+    `Giải nghĩa "${t}" (ngữ cảnh: ${q.stem}). Chỉ trả về JSON mảng [ ${VF} ]`,
+    `Đã copy prompt & ${exists?'từ đã có sẵn':'tự thêm "'+t+'"'} vào thư mục "${fName||'Chưa xếp'}".`
+  );
 }
 function copyAsk(id){
   const q=findQ(id);if(!q)return;
@@ -2101,7 +2265,7 @@ function renderPublicTab(){
       </div>
     </details>
 
-    <div id="pubListWrap">${buildPublicListHtml(filtered)}</div>`;
+    <div id="pubListWrap" class="pub-grid">${buildPublicListHtml(filtered)}</div>`;
 }
 function renderPublicListOnly(){
   const q=publicQuery.trim().toLowerCase();
@@ -2169,6 +2333,471 @@ async function deletePublicTest(id){
     publicTests=publicTests.filter(x=>String(x.id)!==String(id));
     renderPublicTab();
     say('Đã xóa đề công khai.',2200);
+  }catch(e){
+    say('Không xóa được: '+e.message);
+  }
+}
+
+/* Quiz generator from any array of vocab items */
+function buildQuestionsFromWords(words,qmode='mix'){
+  const pool=allRaw('v').length>=4?allRaw('v'):words;
+  return words.map((x,idx)=>{
+    const ex=String(x.example||'');
+    const hasEx=x.term&&ex.toLowerCase().includes(x.term.toLowerCase());
+    let kind=qmode==='mix'?mix(hasEx?['m2t','t2m','fill']:['m2t','t2m'])[0]:qmode;
+    if(kind==='fill'&&!hasEx)kind='m2t';
+    const others=mix(pool.filter(y=>y.term!==x.term)).slice(0,3);
+    const items=mix([x,...others]);
+    let stem='',options=[];
+    if(kind==='t2m'){
+      stem=`Chọn nghĩa đúng của: "${x.term}"${x.pos?' ('+x.pos+')':''}`;
+      options=items.map(y=>y.meaning||'—');
+    }else if(kind==='fill'){
+      stem=`Điền từ thích hợp vào chỗ trống:\n${ex.replace(new RegExp(escRe(x.term),'i'),'_____')}`;
+      options=items.map(y=>y.term||'—');
+    }else{
+      stem=`Từ/cụm từ nào có nghĩa là: "${x.meaning}"?`;
+      options=items.map(y=>y.term||'—');
+    }
+    const ans=Math.max(0,items.findIndex(y=>y.term===x.term));
+    const explain=[
+      `Đáp án: ${x.term} — ${x.meaning}`,
+      x.ipa&&`IPA: ${x.ipa}`,
+      x.pos&&`Từ loại: ${x.pos}`,
+      x.root&&`Từ gốc: ${x.root}`,
+      x.example&&`Ví dụ: ${x.example}`,
+      x.syn&&`Đồng nghĩa: ${x.syn}`,
+      x.ant&&`Trái nghĩa: ${x.ant}`,
+      x.extra&&`Ghi chú: ${x.extra}`
+    ].filter(Boolean).join('\n');
+    return {id:`sq_${now()}_${idx}`,k:'q',f:activeStageLabel||'Ôn từ vựng',stem,options,answer:ans,explain};
+  });
+}
+function quizFromWords(words,title,saveAsFolder=false){
+  if(!Array.isArray(words)||!words.length)return say('Không có từ vựng nào để tạo đề.');
+  const qs=buildQuestionsFromWords(words,'mix');
+  if(saveAsFolder){
+    const n=now();
+    qs.forEach((q,i)=>put({...q,id:`vq_${n}_${i}`,f:title}));
+    folder=title;
+    say(`Đã tạo & lưu ${qs.length} câu vào "${title}".`,2600);
+    openTest(false,false);
+  }else{
+    instantTest=qs;
+    instantTestTitle=title;
+    openTest(false,true);
+  }
+}
+function quizLastSession(){
+  const title=activeStageLabel?`Đề ôn · ${activeStageLabel}`:`Đề ôn nhanh (${lastSessionWords.length} từ)`;
+  quizFromWords(lastSessionWords,title,false);
+}
+
+/* 10-word Learning Roadmap (Lộ trình học theo chặng) */
+const STAGE_SIZE=10;
+function getVocabStages(list){
+  const stages=[];
+  for(let i=0;i<list.length;i+=STAGE_SIZE){
+    stages.push(list.slice(i,i+STAGE_SIZE));
+  }
+  return stages;
+}
+function getPaths(){
+  if(!Array.isArray(I._paths))I._paths=[];
+  return I._paths;
+}
+function allSetNames(kind=''){
+  const src=Object.values(I).filter(x=>x&&(kind?x.k===kind:(x.k==='v'||x.k==='q')));
+  return [...new Set(src.map(x=>x.set||x.f||'Chung').filter(Boolean))].sort();
+}
+function getPathWords(p){
+  const fSet=new Set(p.folders||[]);
+  const sSet=new Set(p.sets||[]);
+  return allRaw('v').filter(w=>{
+    const wf=w.f||'';
+    const ws=w.set||w.f||'Chung';
+    return fSet.has(wf)||sSet.has(ws);
+  });
+}
+function createCustomRoadmap(){
+  const title=($('rmTitle')?.value||'').trim();
+  if(!title)return say('Hãy đặt tên cho lộ trình (VD: Chủ đề Environment).');
+  const pickedFolders=[...document.querySelectorAll('.rm-fo:checked')].map(el=>el.value);
+  const pickedSets=[...document.querySelectorAll('.rm-set:checked')].map(el=>el.value);
+  if(!pickedFolders.length&&!pickedSets.length)return say('Hãy chọn ít nhất 1 thư mục hoặc 1 bộ từ vựng.');
+  const sz=Number($('rmSize')?.value||10);
+  const list=getPaths();
+  const id='rm_'+now();
+  list.unshift({id,title,folders:pickedFolders,sets:pickedSets,stageSize:sz,created:now()});
+  I._paths=list;
+  activeRoadmapId=id;
+  save();
+  say(`Đã tạo lộ trình "${title}".`,2400);
+  go('study');
+}
+function deleteRoadmap(id){
+  if(!confirm2(id))return;
+  I._paths=getPaths().filter(p=>p.id!==id);
+  if(activeRoadmapId===id)activeRoadmapId='';
+  save();
+  go('study');
+}
+function openRoadmap(id){
+  activeRoadmapId=activeRoadmapId===id?'':id;
+  go('study');
+}
+function renderLibGroupedHtml(items){
+  if(!items.length)return `<div class="card card-flat" style="text-align:center"><small>Chưa có mục phù hợp. Vào <b>Chụp</b> để nạp thêm.</small></div>`;
+  const groups={};
+  items.forEach(x=>{
+    const key=(x.f||'Chưa xếp')+'|||'+(x.set||x.f||'Chung');
+    if(!groups[key])groups[key]={f:x.f||'Chưa xếp',set:x.set||x.f||'Chung',v:[],q:[]};
+    if(x.k==='q')groups[key].q.push(x);else groups[key].v.push(x);
+  });
+  const keys=Object.keys(groups).sort();
+  return `<div class="lib-grid">${keys.map(k=>{
+    const g=groups[k];
+    const total=g.v.length+g.q.length;
+    const gId='g_'+btoa(unescape(encodeURIComponent(k))).replace(/[^a-zA-Z0-9]/g,'').slice(0,12);
+    window._setCache=window._setCache||{};
+    window._setCache[gId]=g;
+    return `<details class="set-group">
+      <summary>
+        <span>📦 ${E(g.set)} <small style="font-weight:500">· 📁 ${E(g.f)}</small></span>
+        <span class="badge">${total} mục</span>
+      </summary>
+      <div class="set-actions">
+        ${g.v.length?`<button class="go xs" onclick="studySetGroup('${gId}')">▶ Học bộ từ (${g.v.length})</button>`:''}
+        ${g.v.length?`<button class="soft xs" onclick="quizSetGroup('${gId}')">📝 Đề ôn từ</button>`:''}
+        ${g.q.length?`<button class="sky xs" onclick="openSetFolder('${E(g.f)}')">📄 Mở đề (${g.q.length})</button>`:''}
+      </div>
+      ${[...g.v,...g.q].map(x=>`
+        <div class="set-list-item">
+          <div class="lib-head">
+            <div class="lib-title" style="font-size:13.5px">${E(x.term||x.stem)}</div>
+            <button class="danger xs" onclick="del('${x.id}')">Xóa</button>
+          </div>
+          ${x.meaning?`<div class="lib-mean">${E(x.meaning)}</div>`:''}
+          <div class="lib-meta">
+            <span class="badge ${x.k==='q'?'sky':''}">${E(x.k==='q'?'Câu hỏi':(T[x.type]||'Từ vựng'))}</span>
+            ${x.wrong?`<span class="badge red">Sai ${x.wrong}</span>`:''}
+            ${x.k==='v'?`<button class="ghost xs" onclick="speak('${E(x.term).replace(/'/g,"\\'")}',0.9)">🔊</button>`:''}
+          </div>
+        </div>`).join('')}
+    </details>`;
+  }).join('')}</div>`;
+}
+function studySetGroup(gId){
+  const g=window._setCache?.[gId];
+  if(!g||!g.v.length)return;
+  startStudy('mix',g.v,g.set);
+}
+function quizSetGroup(gId){
+  const g=window._setCache?.[gId];
+  if(!g||!g.v.length)return;
+  quizFromWords(g.v,`Đề ôn · ${g.set}`,false);
+}
+function openSetFolder(fName){
+  folder=fName==='Chưa xếp'?'':fName;
+  openTest(false,false);
+}
+function renderStudyPathHtml(list){
+  const paths=getPaths();
+  const vFolders=folders().filter(f=>allRaw('v').some(x=>x.f===f));
+  const vSets=allSetNames('v');
+  const activeRm=paths.find(p=>p.id===activeRoadmapId)||null;
+  const stageSource=activeRm?getPathWords(activeRm):list;
+  const sz=activeRm?(Number(activeRm.stageSize)||10):STAGE_SIZE;
+  const stages=[];
+  for(let i=0;i<stageSource.length;i+=sz)stages.push(stageSource.slice(i,i+sz));
+  const masteredAll=stageSource.filter(x=>(x.iv||0)>=1).length;
+  const pctAll=stageSource.length?Math.round((masteredAll/stageSource.length)*100):0;
+
+  return `
+    <div class="sec-head"><h2>Lộ trình học</h2><span class="badge">${paths.length} lộ trình riêng · ${stages.length} chặng</span></div>
+    <div class="seg">
+      <button onclick="studyTab='now';go('study')">Học ngay</button>
+      <button class="active" onclick="studyTab='path';go('study')">🗺️ Lộ trình</button>
+      <button onclick="openPublicVocabTab(false)">🌐 Công khai</button>
+    </div>
+
+    <details class="card" style="margin-bottom:10px" ${paths.length?'':'open'}>
+      <summary><span>➕ Tạo lộ trình mới (chọn thư mục / bộ từ)</span><span class="badge sky">Theo chủ đề</span></summary>
+      <div class="det-body">
+        <div class="grid-2">
+          <input id="rmTitle" placeholder="Tên lộ trình (VD: Chủ đề 1 - Environment)">
+          <select id="rmSize">
+            <option value="5">5 từ / chặng</option>
+            <option value="10" selected>10 từ / chặng</option>
+            <option value="15">15 từ / chặng</option>
+            <option value="20">20 từ / chặng</option>
+          </select>
+        </div>
+        ${vFolders.length?`<small style="margin-top:6px">Chọn thư mục:</small><div class="row-tight" style="margin:4px 0">${vFolders.map(f=>`<label class="pick-chip"><input type="checkbox" class="rm-fo" value="${E(f)}"> 📁 ${E(f)}</label>`).join('')}</div>`:''}
+        ${vSets.length?`<small style="margin-top:6px">Hoặc chọn bộ từ / chủ đề:</small><div class="row-tight" style="margin:4px 0">${vSets.map(s=>`<label class="pick-chip"><input type="checkbox" class="rm-set" value="${E(s)}"> 📦 ${E(s)}</label>`).join('')}</div>`:''}
+        <button class="full go sm" style="margin-top:8px" onclick="createCustomRoadmap()">🗺️ Lưu lộ trình</button>
+      </div>
+    </details>
+
+    ${paths.length?`
+      <div class="stage-grid" style="margin-bottom:12px">
+        ${paths.map(p=>{
+          const pw=getPathWords(p);
+          const pm=pw.filter(x=>(x.iv||0)>=1).length;
+          const pp=pw.length?Math.round((pm/pw.length)*100):0;
+          const isOpen=activeRm&&activeRm.id===p.id;
+          return `<div class="roadmap-card ${isOpen?'active':''}">
+            <div class="stage-head">
+              <span class="stage-num">🎯 ${E(p.title)}</span>
+              <span class="badge ${isOpen?'':'muted'}">${pm}/${pw.length} nhớ</span>
+            </div>
+            <div class="prog-wrap"><div class="prog-bar" style="width:${pp}%"></div></div>
+            <div class="stage-chips">
+              ${(p.folders||[]).map(f=>`<span class="stage-chip">📁 ${E(f)}</span>`).join('')}
+              ${(p.sets||[]).map(s=>`<span class="stage-chip">📦 ${E(s)}</span>`).join('')}
+            </div>
+            <div class="row-tight">
+              <button class="${isOpen?'sky':'go'} xs" onclick="openRoadmap('${p.id}')">${isOpen?'Đang mở':'Mở chặng'}</button>
+              <button class="danger xs" onclick="deleteRoadmap('${p.id}')">Xóa</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`:''}
+
+    <div class="sec-head" style="margin-top:8px">
+      <h3>${activeRm?`🎯 ${E(activeRm.title)}`:`📂 Theo thư mục: ${E(folder||'Tất cả')}`}</h3>
+      ${activeRm?`<button class="ghost xs" onclick="activeRoadmapId='';go('study')">← Xem theo thư mục</button>`:folderSelectHtml(`${list.length} từ`)}
+    </div>
+
+    ${stageSource.length?`
+      <div class="card card-tight" style="margin-bottom:10px">
+        <div class="sec-head" style="margin:0 0 4px">
+          <b style="font-size:13px">Tiến độ: ${masteredAll}/${stageSource.length} từ đã nhớ (${sz} từ/chặng)</b>
+          <span class="badge sky">${pctAll}%</span>
+        </div>
+        <div class="prog-wrap"><div class="prog-bar" style="width:${pctAll}%"></div></div>
+      </div>
+      <div class="stage-grid">
+      ${stages.map((st,i)=>{
+        const doneCnt=st.filter(x=>(x.iv||0)>=1).length;
+        const pct=Math.round((doneCnt/st.length)*100);
+        const isDone=doneCnt===st.length;
+        const label=`Chặng ${i+1}`;
+        window._stageCache=window._stageCache||{};
+        window._stageCache[i]=st;
+        return `<div class="stage-card ${isDone?'done':''}" style="margin:0">
+          <div class="stage-head">
+            <span class="stage-num">${isDone?'✅':'🚩'} ${label} <small style="font-family:Inter,sans-serif;font-weight:500">· ${st.length} từ</small></span>
+            <span class="badge ${isDone?'':'muted'}">${doneCnt}/${st.length}</span>
+          </div>
+          <div class="prog-wrap"><div class="prog-bar" style="width:${pct}%"></div></div>
+          <div class="stage-chips">
+            ${st.slice(0,5).map(w=>`<span class="stage-chip ${(w.iv||0)>=1?'ok':''}">${E(w.term)}</span>`).join('')}
+            ${st.length>5?`<span class="stage-chip">+${st.length-5}</span>`:''}
+          </div>
+          <div class="row-tight">
+            <button class="go sm" onclick="startStage(${i})">▶ Học ${label}</button>
+            <button class="soft sm" onclick="quizStage(${i})">📝 Đề ôn (${st.length})</button>
+          </div>
+        </div>`;
+      }).join('')}
+      </div>`
+    :`<div class="card card-flat" style="text-align:center"><small>Chưa có từ vựng phù hợp. Vào <b>Chụp</b> hoặc <b>🌐 Công khai</b> để thêm bộ từ.</small></div>`}`;
+}
+function startStage(idx){
+  const st=window._stageCache?.[idx];
+  if(!st||!st.length)return;
+  startStudy('mix',st,`Chặng ${idx+1}`);
+}
+function quizStage(idx){
+  const st=window._stageCache?.[idx];
+  if(!st||!st.length)return;
+  activeStageLabel=`Chặng ${idx+1}`;
+  quizFromWords(st,`Đề ôn · Chặng ${idx+1}`,false);
+}
+
+/* Public Shared Vocabulary Sets (Supabase) */
+function copyVocabShareBundle(){
+  const fVal=$('pubVFolder')?.value||'';
+  const items=(fVal==='__NONE__'?allRaw('v').filter(x=>!x.f):allRaw('v').filter(x=>x.f===fVal))
+    .map(({term,type,meaning,pos,ipa,example,syn,ant,extra,root})=>({term,type:type||'vocab',meaning,pos:pos||'',ipa:ipa||'',example:example||'',syn:syn||'',ant:ant||'',extra:extra||'',root:root||''}));
+  if(!items.length)return say('Thư mục này chưa có từ vựng nào.');
+  copyText(JSON.stringify(items),'Đã copy JSON bộ từ — gửi bạn bè dán vào Chụp → Nhập từ vựng.');
+}
+async function publishPublicVocab(btn){
+  if(!sb)return say('Không tải được Supabase. Kiểm tra Internet.');
+  if(!cloudUser)return say('Hãy đăng nhập ở mục Thư mục → Tài khoản trước khi đăng bộ từ công khai.');
+  const fVal=$('pubVFolder')?.value||'';
+  const title=($('pubVTitle')?.value||'').trim()||(fVal==='__NONE__'?'Bộ từ chia sẻ':fVal);
+  const topic=$('pubVTopic')?.value||'Tiếng Anh';
+  const description=($('pubVDesc')?.value||'').trim();
+  const items=(fVal==='__NONE__'?allRaw('v').filter(x=>!x.f):allRaw('v').filter(x=>x.f===fVal))
+    .map(({term,type,meaning,pos,ipa,example,syn,ant,extra,root})=>({term,type:type||'vocab',meaning,pos:pos||'',ipa:ipa||'',example:example||'',syn:syn||'',ant:ant||'',extra:extra||'',root:root||''}));
+  if(!items.length)return say('Thư mục này chưa có từ vựng để đăng.');
+  const author=cloudUser.user_metadata?.display_name||cloudUser.email?.split('@')[0]||'Người học';
+  const code=makeShareCode();
+  btn.disabled=true;
+  say('Đang đăng bộ từ công khai…');
+  try{
+    const {error}=await sb.from('public_vocab').insert({
+      code,title,topic,description,owner_id:cloudUser.id,author_name:author,items
+    });
+    if(error)throw error;
+    say(`Đã đăng bộ từ "${title}" · Mã: ${code}`,4000);
+    pubVocabLoaded=false;
+    openPublicVocabTab(true);
+  }catch(e){
+    say('Chưa đăng được: '+(e.message||'Hãy chạy SQL tạo bảng public_vocab trong mục Thư mục.'));
+  }finally{btn.disabled=false;}
+}
+async function loadPublicVocab(force=false){
+  if(!sb)return say('Không tải được Supabase. Kiểm tra Internet.');
+  if(pubVocabLoaded&&!force)return;
+  try{
+    const {data,error}=await sb.from('public_vocab').select('id,code,title,topic,description,owner_id,author_name,items,created_at').order('created_at',{ascending:false}).limit(60);
+    if(error)throw error;
+    publicVocab=Array.isArray(data)?data:[];
+    pubVocabLoaded=true;
+  }catch(e){
+    say('Chưa tải được kho từ công khai: '+(e.message||'Hãy chạy SQL tạo bảng public_vocab trong mục Thư mục.'));
+    publicVocab=[];
+  }
+}
+async function openPublicVocabTab(forceRefresh=false){
+  studyTab='public';view='study';markNav('study');
+  $('m').innerHTML=`
+    <div class="sec-head"><h2>Kho từ công khai</h2><span class="badge sky">Kho chung</span></div>
+    <div class="seg">
+      <button onclick="studyTab='now';go('study')">Học ngay</button>
+      <button onclick="studyTab='path';go('study')">🗺️ Lộ trình</button>
+      <button class="active" onclick="openPublicVocabTab(true)">🌐 Công khai</button>
+    </div>
+    <div class="card card-flat" style="text-align:center"><small>Đang tải kho từ vựng công khai…</small></div>`;
+  await loadPublicVocab(forceRefresh);
+  renderPublicVocabTab();
+}
+function renderPublicVocabTab(){
+  const allVFolders=folders().filter(f=>allRaw('v').some(x=>x.f===f));
+  const hasVUnfiled=allRaw('v').some(x=>!x.f);
+  const topics=['all','Tiếng Anh','Giao tiếp','IELTS','THPT / Học sinh','Chuyên ngành','Khác'];
+  const q=pubVocabQuery.trim().toLowerCase();
+  const filtered=publicVocab.filter(t=>{
+    if(pubVocabTopic!=='all'&&t.topic!==pubVocabTopic)return false;
+    if(!q)return true;
+    return [t.title,t.code,t.topic,t.author_name,t.description].some(v=>String(v||'').toLowerCase().includes(q));
+  });
+  $('m').innerHTML=`
+    <div class="sec-head"><h2>Kho từ công khai</h2><span class="badge sky">${filtered.length} bộ</span></div>
+    <div class="seg">
+      <button onclick="studyTab='now';go('study')">Học ngay</button>
+      <button onclick="studyTab='path';go('study')">🗺️ Lộ trình</button>
+      <button class="active" onclick="openPublicVocabTab(true)">🌐 Công khai</button>
+    </div>
+
+    <div class="card card-tight">
+      <div class="grid-2">
+        <input placeholder="Tìm tên bộ từ hoặc mã 6 ký tự…" value="${E(pubVocabQuery)}" oninput="pubVocabQuery=this.value;renderPublicVocabListOnly()">
+        <select onchange="pubVocabTopic=this.value;renderPublicVocabTab()">
+          ${topics.map(s=>`<option value="${E(s)}" ${pubVocabTopic===s?'selected':''}>${s==='all'?'Mọi chủ đề':E(s)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button class="soft sm" onclick="openPublicVocabTab(true)">🔄 Làm mới</button>
+        <button class="ghost sm" onclick="go('lib')">${cloudUser?'☁️ Đã đăng nhập':'🔑 Đăng nhập để đăng'}</button>
+      </div>
+    </div>
+
+    <details class="card" style="margin-bottom:10px">
+      <summary><span>➕ Đăng bộ từ vựng công khai</span><span class="badge ${cloudUser?'':'muted'}">${cloudUser?'Sẵn sàng':'Cần đăng nhập'}</span></summary>
+      <div class="det-body">
+        <select id="pubVFolder">
+          ${allVFolders.map(f=>`<option value="${E(f)}">${E(f)} (${allRaw('v').filter(x=>x.f===f).length} từ)</option>`).join('')}
+          ${hasVUnfiled?`<option value="__NONE__">Chưa xếp (${allRaw('v').filter(x=>!x.f).length} từ)</option>`:''}
+        </select>
+        <div class="grid-2" style="margin-top:4px">
+          <input id="pubVTitle" placeholder="Tên bộ từ (VD: Unit 3 Global Success)">
+          <select id="pubVTopic">
+            <option>Tiếng Anh</option><option>Giao tiếp</option><option>IELTS</option>
+            <option>THPT / Học sinh</option><option>Chuyên ngành</option><option>Khác</option>
+          </select>
+        </div>
+        <input id="pubVDesc" placeholder="Mô tả ngắn (tùy chọn)">
+        <div class="row" style="margin-top:6px">
+          <button class="go sm" onclick="publishPublicVocab(this)">🚀 Đăng công khai</button>
+          <button class="ghost sm" onclick="copyVocabShareBundle()">📋 Copy JSON</button>
+        </div>
+      </div>
+    </details>
+
+    <div id="pubVocabListWrap" class="pub-grid">${buildPublicVocabListHtml(filtered)}</div>`;
+}
+function renderPublicVocabListOnly(){
+  const q=pubVocabQuery.trim().toLowerCase();
+  const filtered=publicVocab.filter(t=>{
+    if(pubVocabTopic!=='all'&&t.topic!==pubVocabTopic)return false;
+    if(!q)return true;
+    return [t.title,t.code,t.topic,t.author_name,t.description].some(v=>String(v||'').toLowerCase().includes(q));
+  });
+  const wrap=$('pubVocabListWrap');
+  if(wrap)wrap.innerHTML=buildPublicVocabListHtml(filtered);
+}
+function buildPublicVocabListHtml(list){
+  if(!list.length)return `<div class="card card-flat" style="text-align:center"><small>Chưa có bộ từ công khai nào. Hãy đăng bộ đầu tiên hoặc chạy SQL tạo bảng <b>public_vocab</b> trong mục Thư mục.</small></div>`;
+  return list.map(t=>{
+    const items=Array.isArray(t.items)?t.items:[];
+    const isOwner=cloudUser&&t.owner_id===cloudUser.id;
+    return `<div class="pub-card">
+      <div class="pub-head">
+        <div>
+          <div class="pub-title">${E(t.title)}</div>
+          ${t.description?`<small style="display:block;margin-top:2px">${E(t.description)}</small>`:''}
+        </div>
+        <span class="pub-code" onclick="copyText('${E(t.code)}','Đã copy mã bộ từ #${E(t.code)}')" style="cursor:pointer">#${E(t.code)}</span>
+      </div>
+      <div class="pub-meta">
+        <span class="badge sky">${E(t.topic||'Tiếng Anh')}</span>
+        <span class="badge">${items.length} từ</span>
+        <span class="badge muted">👤 ${E(t.author_name||'Người học')}</span>
+      </div>
+      <div class="row-tight">
+        <button class="go sm" onclick="studyPublicVocab('${E(t.id)}')">▶ Học ngay</button>
+        <button class="soft sm" onclick="clonePublicVocab('${E(t.id)}')">⬇️ Lưu về máy</button>
+        <button class="sky xs" onclick="quizPublicVocab('${E(t.id)}')">📝 Tạo đề</button>
+        ${isOwner?`<button class="danger xs" onclick="deletePublicVocab('${E(t.id)}')">Xóa</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function studyPublicVocab(id){
+  const t=publicVocab.find(x=>String(x.id)===String(id));
+  if(!t||!Array.isArray(t.items)||!t.items.length)return say('Bộ từ này đang trống.');
+  const mapped=t.items.map((w,i)=>({...w,id:`pv_${t.code}_${i}`,k:'v',f:`🌐 ${t.title}`,type:T[w.type]?w.type:'vocab'}));
+  startStudy('mix',mapped,`🌐 ${t.title}`);
+}
+function quizPublicVocab(id){
+  const t=publicVocab.find(x=>String(x.id)===String(id));
+  if(!t||!Array.isArray(t.items)||!t.items.length)return say('Bộ từ này đang trống.');
+  const mapped=t.items.map((w,i)=>({...w,id:`pv_${t.code}_${i}`,k:'v',f:`🌐 ${t.title}`,type:T[w.type]?w.type:'vocab'}));
+  quizFromWords(mapped,`Đề ôn · ${t.title}`,false);
+}
+function clonePublicVocab(id){
+  const t=publicVocab.find(x=>String(x.id)===String(id));
+  if(!t||!Array.isArray(t.items)||!t.items.length)return say('Bộ từ này đang trống.');
+  const target=`🌐 ${t.title}`;
+  const n=now();
+  t.items.forEach((w,i)=>put({...w,id:`cv_${n}_${i}`,k:'v',f:target,type:T[w.type]?w.type:'vocab'}));
+  folder=target;studyTab='path';
+  say(`Đã lưu ${t.items.length} từ vào "${target}" (đã chia sẵn lộ trình 10 từ/chặng).`,3200);
+  go('study');
+}
+async function deletePublicVocab(id){
+  if(!confirm2('pv_'+id))return;
+  try{
+    const {error}=await sb.from('public_vocab').delete().eq('id',id);
+    if(error)throw error;
+    publicVocab=publicVocab.filter(x=>String(x.id)!==String(id));
+    renderPublicVocabTab();
+    say('Đã xóa bộ từ công khai.',2200);
   }catch(e){
     say('Không xóa được: '+e.message);
   }
