@@ -1216,14 +1216,68 @@ async function callGemini(prompt,images=[]){
   }
   throw new Error('Hãy đăng nhập (dùng key chung của máy chủ) hoặc dán API key riêng trong tab Cài đặt.');
 }
+function sanitizeJsonStrings(raw){
+  let out='',inStr=false,esc=false;
+  for(let i=0;i<raw.length;i++){
+    const ch=raw[i],code=raw.charCodeAt(i);
+    if(inStr){
+      if(esc){out+=ch;esc=false;continue;}
+      if(ch==='\\'){out+=ch;esc=true;continue;}
+      if(ch==='"'){out+=ch;inStr=false;continue;}
+      if(code<32){
+        if(ch==='\n')out+='\\n';
+        else if(ch==='\r')out+='\\r';
+        else if(ch==='\t')out+='\\t';
+        continue;
+      }
+      out+=ch;
+    }else{
+      if(ch==='"')inStr=true;
+      out+=ch;
+    }
+  }
+  return out.replace(/,\s*([}\]])/g,'$1');
+}
+function salvageJsonObjects(raw){
+  const items=[];let depth=0,start=-1,inStr=false,esc=false;
+  for(let i=0;i<raw.length;i++){
+    const ch=raw[i];
+    if(inStr){
+      if(esc){esc=false;continue;}
+      if(ch==='\\'){esc=true;continue;}
+      if(ch==='"')inStr=false;
+      continue;
+    }
+    if(ch==='"'){inStr=true;continue;}
+    if(ch==='{'){if(depth===0)start=i;depth++;}
+    else if(ch==='}'&&depth>0){
+      depth--;
+      if(depth===0&&start>=0){
+        const chunk=sanitizeJsonStrings(raw.slice(start,i+1));
+        try{items.push(JSON.parse(chunk));}catch(e){}
+        start=-1;
+      }
+    }
+  }
+  return items;
+}
 function parseJsonArray(txt){
-  const s=String(txt||'');
-  const i=s.indexOf('[');
-  const j=s.lastIndexOf(']');
-  if(i<0||j<=i)throw new Error('Kết quả không phải mảng JSON hợp lệ.');
-  const arr=JSON.parse(s.slice(i,j+1));
-  if(!Array.isArray(arr))throw new Error('Dữ liệu JSON phải là mảng.');
-  return arr;
+  const cleaned=String(txt||'').replace(/```(?:json)?/gi,'').replace(/```/g,'').trim();
+  const i=cleaned.indexOf('[');
+  const j=cleaned.lastIndexOf(']');
+  const body=(i>=0&&j>i)?cleaned.slice(i,j+1):(i>=0?cleaned.slice(i):cleaned);
+  try{
+    const arr=JSON.parse(body);
+    if(Array.isArray(arr))return arr;
+  }catch(e1){}
+  try{
+    const fixed=sanitizeJsonStrings(body);
+    const arr=JSON.parse(fixed);
+    if(Array.isArray(arr))return arr;
+  }catch(e2){}
+  const salvaged=salvageJsonObjects(body);
+  if(salvaged.length)return salvaged;
+  throw new Error('Kết quả không phải mảng JSON hợp lệ.');
 }
 
 /* Prompts */
@@ -1244,19 +1298,40 @@ async function readWithAI(btn){
   const setName=($('setName')?.value||snapState.set||'').trim()||f||'Chung';
   const extra=($('req')?.value||'').trim();
   btn.disabled=true;
-  say('AI đang đọc & nén ảnh…');
+  const collected=[];
+  const seen=new Set();
+  const errors=[];
   try{
-    const images=await Promise.all(files.map(shrink));
-    const arr=parseJsonArray(await callGemini(buildPrompt(k,extra),images));
-    draft=arr.filter(x=>k==='v'?(x&&x.term&&x.meaning):(x&&x.stem&&Array.isArray(x.options)&&x.options.length)).map(x=>({
-      ...x,
-      k,
-      f,
-      set:setName,
-      type:k==='v'?(T[x.type]?x.type:'vocab'):undefined
-    }));
-    if(!draft.length){btn.disabled=false;return say('Không tìm thấy mục hợp lệ trong ảnh.');}
-    say('');
+    for(let idx=0;idx<files.length;idx++){
+      say(`AI đang đọc ảnh ${idx+1}/${files.length}… (đã lấy ${collected.length} mục)`);
+      if($('snapProgWrap'))$('snapProgWrap').hidden=false;
+      if($('snapProgBar'))$('snapProgBar').style.width=Math.round((idx/files.length)*100)+'%';
+      if($('snapProgTxt'))$('snapProgTxt').textContent=`Đang quét ảnh ${idx+1}/${files.length} · Đã trích xuất ${collected.length} mục`;
+      try{
+        const im=await shrink(files[idx]);
+        const arr=parseJsonArray(await callGemini(buildPrompt(k,extra),[im]));
+        const valid=arr.filter(x=>k==='v'?(x&&x.term&&x.meaning):(x&&x.stem&&Array.isArray(x.options)&&x.options.length));
+        valid.forEach(x=>{
+          const key=k==='v'?String(x.term).trim().toLowerCase():String(x.stem).trim().toLowerCase().slice(0,100);
+          if(seen.has(key))return;
+          seen.add(key);
+          collected.push({
+            ...x,k,f,set:setName,
+            type:k==='v'?(T[x.type]?x.type:'vocab'):undefined
+          });
+        });
+      }catch(eImg){
+        errors.push(`Ảnh ${idx+1}: ${eImg.message}`);
+      }
+    }
+    draft=collected;
+    if(!draft.length){
+      say('Chưa đọc được: '+(errors.join(' | ')||'Không tìm thấy mục hợp lệ trong ảnh.'));
+      btn.disabled=false;
+      return;
+    }
+    say(errors.length?`Đã đọc ${draft.length} mục (lưu ý: ${errors.join('; ')})`:`Đã đọc xong ${draft.length} mục từ ${files.length} ảnh!`,3600);
+    if($('snapProgBar'))$('snapProgBar').style.width='100%';
     renderDraft(k);
   }catch(e){
     say('Chưa đọc được: '+e.message);
@@ -1597,10 +1672,23 @@ function go(v){
           <span class="badge sky" id="snapCountBadge">${snapFiles.length?`${snapFiles.length} ảnh đã giữ`:'Tự nén ảnh'}</span>
         </div>
         <small>${hasKey?`Sẵn sàng với ${E(getModel())} · Chuyển tab không bị mất ảnh`:'Chưa có API key — vào Thư mục để dán key.'}</small>
-        <label class="snap-drop">
-          <input id="pic" type="file" accept="image/*" multiple style="display:none" onchange="handleSnapFiles(this)">
-          <span>📷 ${snapFiles.length?'Thêm ảnh khác':'Chọn / Chụp ảnh sách hoặc đề'}</span>
-        </label>
+        <div class="snap-drop" ondragover="event.preventDefault();this.style.borderColor='var(--a)'" ondragleave="this.style.borderColor=''" ondrop="handleSnapDrop(event)" style="flex-direction:column;gap:8px;text-align:center">
+          <div class="row" style="width:100%">
+            <label class="go sm" style="flex:1;margin:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:11px;padding:8px 10px">
+              <input id="pic" type="file" accept="image/*" multiple style="display:none" onchange="handleSnapFiles(this)">
+              🖼️ Chọn nhiều ảnh
+            </label>
+            <label class="soft sm" style="flex:1;margin:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:11px;padding:8px 10px">
+              <input id="picCam" type="file" accept="image/*" capture="environment" style="display:none" onchange="handleSnapFiles(this)">
+              📷 Chụp thêm
+            </label>
+          </div>
+          <small style="margin:0;color:var(--muted)">Có thể chọn cùng lúc nhiều ảnh, kéo thả vào đây hoặc dán ảnh (<code>Ctrl+V</code>)</small>
+        </div>
+        <div id="snapProgWrap" hidden style="margin-top:8px">
+          <div class="prog-wrap"><div class="prog-bar" id="snapProgBar" style="width:0%"></div></div>
+          <small id="snapProgTxt" style="margin:0;text-align:center"></small>
+        </div>
         <div id="snapPreviewWrap">${renderSnapThumbsHtml()}</div>
         <div class="row" style="margin-top:8px">
           <button class="go" style="flex:2" onclick="readWithAI(this)">✨ Đọc ${snapFiles.length?snapFiles.length+' ':''}ảnh bằng AI</button>
@@ -2425,6 +2513,27 @@ function importBackup(e){
 }
 
 /* Persistent Snap Photos helpers */
+function appendSnapFileList(list){
+  const imgs=[...(list||[])].filter(f=>f&&(!f.type||f.type.startsWith('image/')));
+  if(!imgs.length)return;
+  imgs.forEach(file=>{
+    snapFiles.push(file);
+    snapPreviews.push({name:file.name||'image.png',url:URL.createObjectURL(file),size:file.size||0});
+  });
+  if(view==='snap')go('snap');
+  say(`Đã thêm ${imgs.length} ảnh (tổng ${snapFiles.length} ảnh). Chuyển tab không bị mất!`,2400);
+}
+function handleSnapDrop(e){
+  e.preventDefault();
+  e.currentTarget.style.borderColor='';
+  appendSnapFileList(e.dataTransfer?.files);
+}
+document.addEventListener('paste',e=>{
+  if(view!=='snap')return;
+  const items=[...(e.clipboardData?.items||[])];
+  const files=items.filter(it=>it.type&&it.type.startsWith('image/')).map(it=>it.getAsFile()).filter(Boolean);
+  if(files.length){e.preventDefault();appendSnapFileList(files);}
+});
 function handleSnapFiles(inp){
   const list=[...(inp?.files||[])];
   if(!list.length)return;
