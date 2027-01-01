@@ -947,6 +947,175 @@ nav{
 .lb-score-val{font-family:Fraunces,serif;font-weight:700;font-size:18px;color:var(--a);line-height:1.1}
 .lb-score-lbl{font-size:10px;color:var(--muted)}
 
+
+/* ==== Rank & Study Tracker (StudyPlanner-style) ==== */
+@media(max-width:720px){
+  nav{padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px))}
+  .nav-inner{gap:1px}
+  nav button{padding:5px 1px;font-size:8.6px;white-space:nowrap;min-width:0}
+  nav button span:last-child{overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block}
+  nav button .ni{font-size:15px}
+}
+.rk-wrap{display:flex;flex-direction:column;gap:14px}
+.rk-card{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:18px;box-shadow:var(--shadow);
+}
+.rk-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.rk-head h2{font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:var(--ink);margin:0}
+.rk-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.rk-subtabs{
+  display:inline-flex;gap:2px;padding:3px;border-radius:12px;
+  border:1px solid var(--line);background:var(--surface);
+}
+.rk-subtabs button{
+  border:0;background:transparent;color:var(--muted);
+  padding:7px 12px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;
+}
+.rk-subtabs button.active{background:#1e3a34;color:#fff}
+:root[data-theme=dark] .rk-subtabs button.active{background:var(--a);color:#fff}
+.rk-kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.rk-kpi{
+  border:1px solid var(--line);background:var(--surface);
+  border-radius:13px;padding:11px 8px;text-align:center;
+}
+.rk-kpi-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.rk-kpi-val{font-family:'Fraunces',serif;font-size:22px;font-weight:700;margin-top:2px;color:var(--ink)}
+.rk-kpi-val.green{color:#1e3a34}
+.rk-kpi-val.gold{color:#a8864e}
+:root[data-theme=dark] .rk-kpi-val.green{color:#5eead4}
+:root[data-theme=dark] .rk-kpi-val.gold{color:#e9d294}
+
+.rk-day-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:860px){.rk-day-grid{grid-template-columns:1.05fr .95fr}}
+
+/* YPT-style dark emerald study clock */
+.rk-clock-card{
+  background:linear-gradient(145deg,#1f3b35,#132521);
+  color:#f5f2ec;border-radius:18px;padding:18px;
+  box-shadow:0 12px 28px rgba(19,37,33,.28);
+  display:flex;flex-direction:column;gap:14px;
+}
+.rk-clock-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.rk-clock-kicker{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#d6be93}
+.rk-clock-sub{font-size:12px;color:rgba(255,255,255,.78);margin-top:2px}
+.rk-subj-sel{
+  width:auto !important;margin:0 !important;
+  border:1px solid rgba(255,255,255,.22) !important;
+  background:rgba(255,255,255,.12) !important;
+  color:#fff !important;border-radius:10px !important;
+  padding:6px 10px !important;font-size:12px !important;font-weight:600;
+}
+.rk-subj-sel option{color:#1c1b18;background:#fff}
+.rk-clock-center{text-align:center;padding:8px 0 4px}
+.rk-live-time{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  font-size:44px;font-weight:700;letter-spacing:.06em;color:#f5f2ec;line-height:1.1;
+}
+@media(max-width:420px){.rk-live-time{font-size:36px}}
+.rk-clock-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.rk-btn-gold{
+  border:0;border-radius:11px;background:#d6be93;color:#162c27;
+  padding:9px 18px;font-size:12px;font-weight:700;cursor:pointer;
+}
+.rk-btn-gold:hover{background:#e5d1aa}
+.rk-btn-glass{
+  border:1px solid rgba(255,255,255,.28);border-radius:11px;
+  background:rgba(255,255,255,.1);color:#fff;
+  padding:9px 14px;font-size:12px;font-weight:600;cursor:pointer;
+}
+.rk-btn-glass:hover{background:rgba(255,255,255,.2)}
+
+/* 6:00 -> 23:00 ten-minute grid */
+.rk-grid-box{
+  border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.2);
+  border-radius:13px;padding:12px;
+}
+.rk-grid-head{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:10.5px;font-weight:600;color:#d6be93;margin-bottom:8px;
+}
+.rk-grid-scroll{max-height:290px;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:4px}
+.rk-grid-row{display:flex;align-items:center;gap:8px}
+.rk-grid-hr{width:22px;text-align:right;font-size:10px;font-family:ui-monospace,monospace;color:rgba(255,255,255,.65);flex-shrink:0}
+.rk-grid-cells{display:grid;flex:1;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.rk-cell{height:12px;border-radius:3px;transition:background .15s}
+
+/* Timeline today */
+.rk-tl-list{display:flex;flex-direction:column;gap:8px;max-height:390px;overflow-y:auto}
+.rk-tl-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border:1px solid var(--line);background:var(--surface);
+  border-radius:12px;padding:10px 12px;
+}
+.rk-tl-left{display:flex;align-items:center;gap:10px;min-width:0}
+.rk-tl-bar{width:6px;height:32px;border-radius:99px;flex-shrink:0}
+.rk-tl-title{font-size:12.5px;font-weight:700;color:var(--ink)}
+.rk-tl-meta{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.rk-tl-del{border:0;background:transparent;color:var(--p);font-size:11px;font-weight:700;cursor:pointer;padding:4px 6px}
+.rk-empty{
+  border:1px dashed var(--line);border-radius:12px;padding:16px;
+  font-size:12.5px;color:var(--muted);text-align:center;margin:0;
+}
+
+/* 7-day bar chart */
+.rk-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:185px;padding-top:16px}
+.rk-bar-col{
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  height:100%;gap:5px;border:0;background:transparent;padding:0;cursor:pointer;
+}
+.rk-bar-val{font-size:10px;font-weight:700;color:var(--ink)}
+.rk-bar-fill{
+  width:100%;max-width:46px;border-radius:8px 8px 0 0;
+  border:1px solid rgba(0,0,0,.06);transition:transform .15s,opacity .15s;
+}
+.rk-bar-col:hover .rk-bar-fill{opacity:.88;transform:translateY(-2px)}
+.rk-bar-lbl{font-size:10px;font-weight:600;color:var(--muted)}
+
+/* Yearly heatmap 12x31 */
+.rk-hm-wrap{display:flex;flex-direction:column;gap:14px}
+@media(min-width:860px){.rk-hm-wrap{flex-direction:row;align-items:flex-start}}
+.rk-hm-scroll{min-width:0;flex:1;overflow-x:auto;padding-bottom:4px}
+.rk-hm-inner{display:inline-block;min-width:430px;width:100%}
+.rk-hm-grid{
+  display:grid;grid-template-columns:24px repeat(12,minmax(24px,1fr));
+  gap:4px;align-items:center;margin-bottom:4px;
+}
+.rk-hm-mhdr{font-size:10px;font-weight:700;text-align:center;color:var(--muted)}
+.rk-hm-dnum{font-size:10px;font-weight:600;text-align:right;color:var(--muted);padding-right:4px}
+.rk-hm-cell{
+  height:20px;width:100%;border-radius:4px;padding:0;cursor:pointer;
+  border:1px solid rgba(0,0,0,.06);transition:transform .12s;
+}
+.rk-hm-cell:hover{transform:scale(1.08);z-index:2;position:relative}
+.rk-hm-cell.today{outline:2px solid #1e3a34;outline-offset:1px}
+:root[data-theme=dark] .rk-hm-cell.today{outline-color:#5eead4}
+.rk-hm-legend{
+  flex-shrink:0;border:1px solid var(--line);background:var(--surface);
+  border-radius:13px;padding:12px;font-size:11px;display:flex;flex-direction:column;gap:6px;
+}
+@media(min-width:860px){.rk-hm-legend{width:176px}}
+.rk-leg-row{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.rk-leg-sw{width:15px;height:15px;border-radius:4px;border:1px solid rgba(0,0,0,.1);flex-shrink:0}
+
+/* StudyPlanner-style leaderboard rows */
+.rk-lb-row{
+  border:1px solid var(--line);background:var(--surface);
+  border-radius:13px;padding:11px 12px;margin-bottom:8px;
+}
+.rk-lb-row.me{border-color:#1e3a34;background:color-mix(in srgb,var(--a-soft) 72%,var(--surface))}
+:root[data-theme=dark] .rk-lb-row.me{border-color:var(--a)}
+.rk-lb-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+.rk-lb-left{display:flex;align-items:center;gap:8px;min-width:0;font-weight:700;color:var(--ink)}
+.rk-lb-medal{width:24px;text-align:center;font-size:15px;flex-shrink:0}
+.rk-lb-meta{font-size:10.5px;color:var(--muted);font-weight:500}
+.rk-lb-score{text-align:right;flex-shrink:0}
+.rk-lb-score b{color:#1e3a34;font-size:13px}
+:root[data-theme=dark] .rk-lb-score b{color:#5eead4}
+.rk-lb-track{margin-top:8px;height:6px;width:100%;border-radius:99px;background:var(--card);overflow:hidden;border:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.rk-lb-fill{height:100%;border-radius:99px;background:#1e3a34}
+:root[data-theme=dark] .rk-lb-fill{background:var(--a)}
+
 </style>
 </head>
 <body>
@@ -990,6 +1159,7 @@ nav{
     <button id="tab-study" onclick="go('study')"><span class="ni">📚</span><span>Từ vựng</span></button>
     <button id="tab-test" onclick="go('test')"><span class="ni">📝</span><span>Làm đề</span></button>
     <button id="tab-exam" onclick="go('exam')"><span class="ni">🎯</span><span>Ôn thi</span></button>
+    <button id="tab-rank" onclick="go('rank')"><span class="ni">🏆</span><span>Xếp hạng</span></button>
     <button id="tab-lib" onclick="go('lib')"><span class="ni">📁</span><span>Thư mục</span></button>
     <button id="tab-settings" onclick="go('settings')"><span class="ni">⚙️</span><span>Cài đặt</span></button>
   </div>
@@ -1635,7 +1805,7 @@ function seedSample(){
 /* Active nav tab highlight */
 function markNav(v){
   const active=(v==='card')?'study':v;
-  ['home','snap','study','test','exam','lib','settings'].forEach(t=>{
+  ['home','snap','study','test','exam','rank','lib','settings'].forEach(t=>{
     const el=$('tab-'+t);
     if(el)el.classList.toggle('active',t===active);
   });
@@ -1972,6 +2142,7 @@ function go(v){
   }
 
   if(v==='exam'){openExamTab();return;}
+  if(v==='rank'){openRankTab();return;}
   if(v==='test'){
     openTest(testWrongOnly);
     return;
@@ -3991,12 +4162,16 @@ async function loadLeaderboard(force=false){
   }
   const wrap=$('lbCardWrap');
   if(wrap)wrap.innerHTML=renderLeaderboardHtml();
+  const rkLb=$('rkLbWrap');
+  if(rkLb&&typeof rkLeaderboardInnerHtml==='function')rkLb.innerHTML=rkLeaderboardInnerHtml();
 }
 function setLbSort(s){
   lbSort=s;
   lbLoaded=false;
   const wrap=$('lbCardWrap');
   if(wrap)wrap.innerHTML=renderLeaderboardHtml();
+  const rkLb=$('rkLbWrap');
+  if(rkLb&&typeof rkLeaderboardInnerHtml==='function')rkLb.innerHTML=rkLeaderboardInnerHtml();
   loadLeaderboard(true);
 }
 function renderLeaderboardHtml(){
@@ -5038,6 +5213,461 @@ go=function(v){baseGo(v);if(v==='home')$('m').insertAdjacentHTML('beforeend',pro
 if(view==='home')go('home');
 showPomo();
 setTimeout(()=>loadLeaderboard(false),250);
+
+/* ==== Rank & Study Time Tracker (StudyPlanner-style) ==== */
+const RK_SUBJ_COLORS = {
+  'Từ vựng': '#8fb89d',
+  'Đọc hiểu': '#e6a5b2',
+  'Ngữ pháp': '#96b5cc',
+  'Nghe/Nói': '#e3c78a',
+  'Làm đề': '#b9a7d0',
+  'Ôn thi': '#7cb0a8',
+  'Khác': '#c9b89c'
+};
+const RK_SUBJECTS = Object.keys(RK_SUBJ_COLORS);
+const RK_RAMPS = [
+  { min: 0,   max: 0,    color: '#efeae0', label: '0 phút' },
+  { min: 1,   max: 29,   color: '#efe5bd', label: 'Dưới 30p' },
+  { min: 30,  max: 59,   color: '#dce3b4', label: '30–60p' },
+  { min: 60,  max: 119,  color: '#b9d2aa', label: '1–2 giờ' },
+  { min: 120, max: 179,  color: '#90b8b5', label: '2–3 giờ' },
+  { min: 180, max: 239,  color: '#a2aad0', label: '3–4 giờ' },
+  { min: 240, max: 359,  color: '#9e8dc2', label: '4–6 giờ' },
+  { min: 360, max: 9999, color: '#7e649f', label: '6+ giờ' }
+];
+let rkSubTab = 'day'; // 'day' | 'week' | 'year'
+let rkRunning = false;
+let rkStartMs = 0;
+let rkElapsedSec = 0;
+let rkInterval = null;
+let rkSubject = 'Từ vựng';
+
+function rkTodayISO(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function rkFmtHM(min){
+  const m = Math.max(0, Math.round(min || 0));
+  const h = Math.floor(m / 60), mm = m % 60;
+  return h ? `${h}g${mm ? String(mm).padStart(2,'0')+'p' : ''}` : `${mm}p`;
+}
+function rkFmtHMS(sec){
+  const s = Math.max(0, Math.floor(sec || 0));
+  const h = String(Math.floor(s / 3600)).padStart(2,'0');
+  const m = String(Math.floor((s % 3600) / 60)).padStart(2,'0');
+  const r = String(s % 60).padStart(2,'0');
+  return `${h}:${m}:${r}`;
+}
+function rkColorForMin(m){
+  if(!m || m <= 0) return RK_RAMPS[0].color;
+  const hit = RK_RAMPS.find(r => m >= r.min && m <= r.max);
+  return hit ? hit.color : RK_RAMPS[RK_RAMPS.length - 1].color;
+}
+function getRankSessions(){
+  const rec = I._studySessions;
+  if(Array.isArray(rec)) return rec;
+  if(rec && Array.isArray(rec.list)) return rec.list;
+  return [];
+}
+function saveRankSessions(list){
+  I._studySessions = { id: '_studySessions', u: now(), list: Array.isArray(list) ? list : [] };
+  save();
+}
+function rkMinutesByDate(sessions){
+  const map = {};
+  sessions.forEach(s => {
+    if(!s || !s.date) return;
+    map[s.date] = (map[s.date] || 0) + (Number(s.minutes) || 0);
+  });
+  return map;
+}
+function rkTotalLiveSec(){
+  return rkElapsedSec + (rkRunning ? Math.floor((Date.now() - rkStartMs) / 1000) : 0);
+}
+function rkTickClock(){
+  const el = $('rkLiveClock');
+  if(el) el.textContent = rkFmtHMS(rkTotalLiveSec());
+}
+function rkToggleTimer(){
+  if(rkRunning){
+    rkElapsedSec += Math.floor((Date.now() - rkStartMs) / 1000);
+    rkRunning = false;
+    clearInterval(rkInterval);
+    rkInterval = null;
+  } else {
+    rkStartMs = Date.now();
+    rkRunning = true;
+    rkInterval = setInterval(rkTickClock, 500);
+  }
+  renderRankView();
+}
+function rkSaveSession(){
+  const sec = rkTotalLiveSec();
+  if(rkRunning){
+    rkRunning = false;
+    clearInterval(rkInterval);
+    rkInterval = null;
+  }
+  rkElapsedSec = 0;
+  if(sec < 30 && !confirm('Phiên học chưa đủ 30 giây, vẫn lưu 1 phút?')){
+    renderRankView();
+    return;
+  }
+  const minutes = Math.max(1, Math.round(sec / 60));
+  const end = new Date();
+  const start = new Date(end.getTime() - minutes * 60000);
+  const pad = n => String(n).padStart(2,'0');
+  const list = getRankSessions().slice();
+  list.push({
+    id: 'ss_' + Date.now(),
+    date: rkTodayISO(),
+    startHour: start.getHours() + start.getMinutes() / 60,
+    endHour: Math.max(start.getHours() + start.getMinutes() / 60 + 0.17, end.getHours() + end.getMinutes() / 60),
+    startLabel: `${pad(start.getHours())}:${pad(start.getMinutes())}`,
+    endLabel: `${pad(end.getHours())}:${pad(end.getMinutes())}`,
+    minutes,
+    subject: rkSubject,
+    note: 'Đếm giờ trực tiếp'
+  });
+  saveRankSessions(list);
+  say(`Đã lưu ${rkFmtHM(minutes)} • ${rkSubject}!`, 2400);
+  renderRankView();
+}
+function rkDeleteSession(id){
+  const list = getRankSessions().filter(s => s.id !== id);
+  saveRankSessions(list);
+  renderRankView();
+}
+function rkSetSubTab(t){
+  rkSubTab = t;
+  renderRankView();
+}
+function rkSetSubject(s){
+  rkSubject = s;
+}
+function openRankLogModal(dateStr){
+  const d = ensureDlg('rkLogDlg');
+  d.dataset.date = dateStr || rkTodayISO();
+  d.innerHTML = `
+    <form method="dialog" onsubmit="rkSubmitLogModal(event)" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <h3 style="margin:0;font-family:'Fraunces',serif;font-size:19px">Ghi giờ học (${E(d.dataset.date)})</h3>
+        <button type="button" class="ghost xs" onclick="$('rkLogDlg').close()">✕</button>
+      </div>
+      <label style="font-size:12px;font-weight:700;color:var(--muted)">Kỹ năng / Môn học
+        <select id="rkLogSubj" style="margin-top:4px">
+          ${RK_SUBJECTS.map(s => `<option value="${E(s)}" ${s===rkSubject?'selected':''}>${E(s)}</option>`).join('')}
+        </select>
+      </label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <label style="font-size:12px;font-weight:700;color:var(--muted)">Bắt đầu
+          <input id="rkLogStart" type="time" value="19:30" style="margin-top:4px">
+        </label>
+        <label style="font-size:12px;font-weight:700;color:var(--muted)">Số phút
+          <input id="rkLogMin" type="number" min="5" max="720" step="5" value="60" required style="margin-top:4px">
+        </label>
+      </div>
+      <label style="font-size:12px;font-weight:700;color:var(--muted)">Ghi chú (tùy chọn)
+        <input id="rkLogNote" placeholder="VD: Ôn Unit 4, luyện Reading..." style="margin-top:4px">
+      </label>
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <button type="button" class="ghost sm" onclick="$('rkLogDlg').close()">Hủy</button>
+        <button type="submit" class="go sm">Lưu giờ học</button>
+      </div>
+    </form>`;
+  if(typeof d.showModal === 'function') d.showModal();
+  else d.setAttribute('open','');
+}
+function rkSubmitLogModal(ev){
+  if(ev) ev.preventDefault();
+  const d = $('rkLogDlg');
+  if(!d) return;
+  const dateStr = d.dataset.date || rkTodayISO();
+  const subject = $('rkLogSubj')?.value || rkSubject;
+  const startRaw = String($('rkLogStart')?.value || '19:30');
+  const [hh, mm] = startRaw.split(':').map(n => parseInt(n, 10) || 0);
+  const minutes = Math.max(5, Math.min(720, parseInt($('rkLogMin')?.value || '60', 10) || 60));
+  const note = String($('rkLogNote')?.value || '').trim();
+  const startHour = hh + mm / 60;
+  const endMinTotal = hh * 60 + mm + minutes;
+  const pad = n => String(n % 24).padStart(2,'0');
+  const list = getRankSessions().slice();
+  list.push({
+    id: 'ss_' + Date.now() + '_' + Math.floor(Math.random()*999),
+    date: dateStr,
+    startHour,
+    endHour: Math.min(24, startHour + minutes / 60),
+    startLabel: `${pad(hh)}:${pad(mm)}`,
+    endLabel: `${pad(Math.floor(endMinTotal / 60))}:${pad(endMinTotal % 60)}`,
+    minutes,
+    subject,
+    note
+  });
+  saveRankSessions(list);
+  if(typeof d.close === 'function') d.close();
+  say(`Đã ghi ${rkFmtHM(minutes)} ngày ${dateStr}!`, 2400);
+  renderRankView();
+}
+function rkDayGridHtml(daySessions){
+  const hours = [];
+  for(let h = 6; h <= 23; h++) hours.push(h);
+  const slotColor = (h, sub) => {
+    const t = h + (sub + 0.5) / 6;
+    const hit = daySessions.find(s => t >= (Number(s.startHour) || 0) && t <= (Number(s.endHour) || 0));
+    return hit ? (RK_SUBJ_COLORS[hit.subject] || '#b9d2aa') : 'rgba(255,255,255,0.08)';
+  };
+  return `
+    <div class="rk-grid-box">
+      <div class="rk-grid-head">
+        <span>Lưới giờ học trong ngày (6h–23h)</span>
+        <span>1 ô = 10 phút</span>
+      </div>
+      <div class="rk-grid-scroll">
+        ${hours.map(h => `
+          <div class="rk-grid-row">
+            <span class="rk-grid-hr">${String(h).padStart(2,'0')}</span>
+            <div class="rk-grid-cells">
+              ${[0,1,2,3,4,5].map(sub => `<div class="rk-cell" style="background:${slotColor(h,sub)}"></div>`).join('')}
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+function rkWeekBarsHtml(dateMap){
+  const bars = [];
+  const d0 = new Date();
+  for(let i = 6; i >= 0; i--){
+    const d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - i);
+    const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    bars.push({ iso, label: `${d.getDate()}/${d.getMonth()+1}`, mins: dateMap[iso] || 0 });
+  }
+  const maxM = Math.max(60, ...bars.map(b => b.mins));
+  return `
+    <div class="rk-bars">
+      ${bars.map(b => {
+        const pct = Math.max(4, Math.round((b.mins / maxM) * 100));
+        const col = b.mins > 0 ? rkColorForMin(b.mins) : '#ece7dc';
+        return `
+          <button type="button" class="rk-bar-col" onclick="openRankLogModal('${b.iso}')" title="${b.iso}: ${b.mins ? rkFmtHM(b.mins) : '0p'} (bấm để ghi thêm)">
+            <span class="rk-bar-val">${b.mins ? rkFmtHM(b.mins) : '0p'}</span>
+            <div class="rk-bar-fill" style="height:${pct}%;background:${col}"></div>
+            <span class="rk-bar-lbl">${b.label}</span>
+          </button>`;
+      }).join('')}
+    </div>`;
+}
+function rkYearHeatmapHtml(dateMap, year){
+  const months = ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'];
+  const days = Array.from({ length: 31 }, (_, i) => i + 1);
+  const validDay = (m, d) => new Date(year, m, d).getMonth() === m;
+  const today = rkTodayISO();
+  return `
+    <div class="rk-hm-wrap">
+      <div class="rk-hm-scroll">
+        <div class="rk-hm-inner">
+          <div class="rk-hm-grid">
+            <span></span>
+            ${months.map(m => `<span class="rk-hm-mhdr">${m}</span>`).join('')}
+          </div>
+          ${days.map(d => `
+            <div class="rk-hm-grid">
+              <span class="rk-hm-dnum">${d}</span>
+              ${months.map((_, mIdx) => {
+                if(!validDay(mIdx, d)) return `<span style="height:20px"></span>`;
+                const iso = `${year}-${String(mIdx+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const mins = dateMap[iso] || 0;
+                const bg = rkColorForMin(mins);
+                const cls = iso === today ? 'rk-hm-cell today' : 'rk-hm-cell';
+                return `<button type="button" class="${cls}" style="background:${bg}" onclick="openRankLogModal('${iso}')" title="${iso}: ${mins ? rkFmtHM(mins) : 'Chưa ghi giờ học'} (bấm để ghi)"></button>`;
+              }).join('')}
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="rk-hm-legend">
+        <b style="color:var(--ink);font-size:11.5px;margin-bottom:2px">Chú thích màu giờ học</b>
+        ${RK_RAMPS.map(r => `
+          <div class="rk-leg-row">
+            <span class="rk-leg-sw" style="background:${r.color}"></span>
+            <span>${r.label}</span>
+          </div>`).join('')}
+        <small style="margin:4px 0 0;font-size:10px">Bấm vào bất kỳ ô ngày nào để tự cộng/ghi giờ học.</small>
+      </div>
+    </div>`;
+}
+function rkLeaderboardInnerHtml(){
+  const me = myLbSnapshot();
+  const list = lbRows.length ? lbRows : [me];
+  const sorted = [...list].sort((a, b) => {
+    if(lbSort === 'streak') return (b.streak || 0) - (a.streak || 0) || (b.xp || 0) - (a.xp || 0);
+    if(lbSort === 'today') return (b.today_count || 0) - (a.today_count || 0) || (b.xp || 0) - (a.xp || 0);
+    return (b.xp || 0) - (a.xp || 0) || (b.streak || 0) - (a.streak || 0);
+  });
+  const metric = r => lbSort === 'streak' ? (r.streak || 0) : (lbSort === 'today' ? (r.today_count || 0) : (r.xp || 0));
+  const unit = lbSort === 'streak' ? 'ngày' : (lbSort === 'today' ? 'lượt hôm nay' : 'XP');
+  const maxVal = Math.max(10, ...sorted.map(metric));
+  const medal = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i+1}`;
+  return `
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+      <div>
+        <h3 style="margin:0;font-size:16px;color:var(--ink)">🥇 Bảng xếp hạng LexiLab</h3>
+        <small style="margin:2px 0 0">Xếp theo XP, chuỗi ngày học hoặc lượt ôn hôm nay trên Supabase.</small>
+      </div>
+      <div class="row" style="gap:6px;margin:0">
+        <div class="rk-subtabs">
+          <button type="button" class="${lbSort==='xp'?'active':''}" onclick="setLbSort('xp')">XP</button>
+          <button type="button" class="${lbSort==='streak'?'active':''}" onclick="setLbSort('streak')">Chuỗi</button>
+          <button type="button" class="${lbSort==='today'?'active':''}" onclick="setLbSort('today')">Hôm nay</button>
+        </div>
+        <button type="button" class="ghost xs" onclick="loadLeaderboard(true)">🔄</button>
+      </div>
+    </div>
+    ${sorted.map((r, i) => {
+      const isMe = r.user_id === 'local_me' || (cloudUser && r.user_id === cloudUser.id);
+      const val = metric(r);
+      const pct = Math.max(4, Math.round((val / maxVal) * 100));
+      return `
+        <div class="rk-lb-row ${isMe?'me':''}">
+          <div class="rk-lb-top">
+            <div class="rk-lb-left">
+              <span class="rk-lb-medal">${medal(i)}</span>
+              <div class="av-circle" style="width:28px;height:28px;font-size:14px;flex-shrink:0">${avatarInnerHtml(r.avatar, r.display_name)}</div>
+              <div style="min-width:0">
+                <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${E(r.display_name || 'Người học')}${isMe ? ' <span style="font-size:10px;color:var(--a)">(Bạn)</span>' : ''}</div>
+                <div class="rk-lb-meta">🔥 ${r.streak || 0} ngày · 📚 ${r.mastered || 0} từ đã nhớ</div>
+              </div>
+            </div>
+            <div class="rk-lb-score">
+              <b>${val}</b> <span class="rk-lb-meta">${unit}</span>
+            </div>
+          </div>
+          <div class="rk-lb-track"><div class="rk-lb-fill" style="width:${pct}%"></div></div>
+        </div>`;
+    }).join('')}
+    ${!lbRows.length ? `<small style="display:block;text-align:center;margin-top:6px">Đang hiển thị hồ sơ của bạn. Để đua BXH với nhiều tài khoản, đăng nhập &amp; chạy <b>SQL tạo bảng leaderboard</b> trong tab <b>Cài đặt</b>.</small>` : ''}
+  `;
+}
+function openRankTab(){
+  view = 'rank';
+  markNav('rank');
+  say('');
+  renderRankView();
+  if(typeof loadLeaderboard === 'function' && !lbLoaded) loadLeaderboard(false);
+}
+function renderRankView(){
+  const m = $('m');
+  if(!m) return;
+  const sessions = getRankSessions();
+  const dateMap = rkMinutesByDate(sessions);
+  const today = rkTodayISO();
+  const daySessions = sessions.filter(s => s && s.date === today);
+  const todayTotal = daySessions.reduce((a, s) => a + (Number(s.minutes) || 0), 0);
+  const totalAll = sessions.reduce((a, s) => a + (Number(s.minutes) || 0), 0);
+  const year = new Date().getFullYear();
+
+  m.innerHTML = `
+    <div class="rk-wrap">
+      <!-- Header + Sub-tabs + KPI -->
+      <div class="rk-card">
+        <div class="rk-head">
+          <div>
+            <h2>🏆 Xếp hạng &amp; Theo dõi giờ học</h2>
+            <p>Đếm giờ tập trung trực tiếp, lưới giờ học cả năm theo màu, biểu đồ cột và BXH LexiLab.</p>
+          </div>
+          <div class="rk-subtabs">
+            <button type="button" class="${rkSubTab==='day'?'active':''}" onclick="rkSetSubTab('day')">Trong ngày</button>
+            <button type="button" class="${rkSubTab==='week'?'active':''}" onclick="rkSetSubTab('week')">Biểu đồ cột</button>
+            <button type="button" class="${rkSubTab==='year'?'active':''}" onclick="rkSetSubTab('year')">Cả năm</button>
+          </div>
+        </div>
+        <div class="rk-kpi-grid">
+          <div class="rk-kpi">
+            <div class="rk-kpi-lbl">Hôm nay</div>
+            <div class="rk-kpi-val green">${rkFmtHM(todayTotal)}</div>
+          </div>
+          <div class="rk-kpi">
+            <div class="rk-kpi-lbl">Tổng tích lũy</div>
+            <div class="rk-kpi-val gold">${rkFmtHM(totalAll)}</div>
+          </div>
+          <div class="rk-kpi">
+            <div class="rk-kpi-lbl">Số phiên học</div>
+            <div class="rk-kpi-val">${sessions.length}</div>
+          </div>
+        </div>
+      </div>
+
+      ${rkSubTab === 'day' ? `
+        <div class="rk-day-grid">
+          <!-- YPT-style dark clock & vertical grid -->
+          <div class="rk-clock-card">
+            <div class="rk-clock-top">
+              <div>
+                <div class="rk-clock-kicker">Đồng hồ tập trung</div>
+                <div class="rk-clock-sub">${today} • Hôm nay đã học <strong>${rkFmtHM(todayTotal)}</strong></div>
+              </div>
+              <select class="rk-subj-sel" onchange="rkSetSubject(this.value)">
+                ${RK_SUBJECTS.map(s => `<option value="${E(s)}" ${s===rkSubject?'selected':''}>${E(s)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="rk-clock-center">
+              <div id="rkLiveClock" class="rk-live-time">${rkFmtHMS(rkTotalLiveSec())}</div>
+              <div class="rk-clock-btns">
+                <button type="button" class="rk-btn-gold" onclick="rkToggleTimer()">${rkRunning ? '⏸ Tạm dừng' : '▶ Bắt đầu học'}</button>
+                <button type="button" class="rk-btn-glass" onclick="rkSaveSession()">✓ Lưu phiên</button>
+                <button type="button" class="rk-btn-glass" onclick="openRankLogModal('${today}')">+ Ghi tay</button>
+              </div>
+            </div>
+            ${rkDayGridHtml(daySessions)}
+          </div>
+
+          <!-- Daily Timeline -->
+          <div class="rk-card" style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <h3 style="margin:0;font-size:16px">Timeline hôm nay</h3>
+              <button type="button" class="ghost xs" onclick="openRankLogModal('${today}')">+ Thêm buổi</button>
+            </div>
+            <div class="rk-tl-list">
+              ${daySessions.length ? daySessions.slice().reverse().map(s => `
+                <div class="rk-tl-item">
+                  <div class="rk-tl-left">
+                    <span class="rk-tl-bar" style="background:${RK_SUBJ_COLORS[s.subject] || '#b9d2aa'}"></span>
+                    <div style="min-width:0">
+                      <div class="rk-tl-title">${E(s.subject || 'Khác')} • ${rkFmtHM(s.minutes)}</div>
+                      <div class="rk-tl-meta">${E(s.startLabel || '')} – ${E(s.endLabel || '')}${s.note ? ' • ' + E(s.note) : ''}</div>
+                    </div>
+                  </div>
+                  <button type="button" class="rk-tl-del" onclick="rkDeleteSession('${E(s.id)}')">Xóa</button>
+                </div>`).join('') : `<p class="rk-empty">Chưa có phiên học nào hôm nay. Bấm <b>▶ Bắt đầu học</b> hoặc <b>+ Ghi tay</b> nhé!</p>`}
+            </div>
+          </div>
+        </div>
+      ` : ''}
+
+      ${rkSubTab === 'week' ? `
+        <div class="rk-card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+            <h3 style="margin:0;font-size:16px">📊 Biểu đồ cột giờ học 7 ngày gần nhất</h3>
+            <small style="margin:0">Bấm vào cột để ghi thêm giờ học ngày đó</small>
+          </div>
+          ${rkWeekBarsHtml(dateMap)}
+        </div>
+      ` : ''}
+
+      ${rkSubTab === 'year' ? `
+        <div class="rk-card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+            <h3 style="margin:0;font-size:16px">🗓️ Bảng màu theo dõi giờ học cả năm ${year}</h3>
+            <button type="button" class="go sm" onclick="openRankLogModal('${today}')">+ Ghi giờ hôm nay</button>
+          </div>
+          ${rkYearHeatmapHtml(dateMap, year)}
+        </div>
+      ` : ''}
+
+      <!-- Integrated LexiLab Leaderboard -->
+      <div class="rk-card" id="rkLbWrap">${rkLeaderboardInnerHtml()}</div>
+    </div>
+  `;
+}
+
 </script>
 </body>
 </html>
